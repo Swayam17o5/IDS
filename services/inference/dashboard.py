@@ -385,7 +385,7 @@ DASHBOARD_HTML = """
     <button class="tab-btn" onclick="switchTab('tab-explain', this)">🧠 Explainability (SHAP)</button>
     <button class="tab-btn" onclick="switchTab('tab-replay', this)">📼 Offline PCAP Replay</button>
     <button class="tab-btn" onclick="switchTab('tab-demo', this)">⚡ Authorized Nmap Lab Demo</button>
-    <button class="tab-btn" onclick="switchTab('tab-genuine-dos-hulk-demo', this)">🎯 Genuine DoS Hulk Demo</button>
+    <button class="tab-btn" onclick="switchTab('tab-genuine-dos-hulk-demo', this)">🎯 Genuine Attack Demos</button>
   </nav>
 
   <main>
@@ -817,22 +817,22 @@ DASHBOARD_HTML = """
       </div>
     </div>
 
-    <!-- TAB 8: GENUINE CICIDS2017 DOS HULK DEMO (One-Click Dashboard) -->
+    <!-- TAB 8: GENUINE CICIDS2017 ATTACK DEMOS (One-Click Dashboard) -->
     <div id="tab-genuine-dos-hulk-demo" class="tab-content">
       <div class="lab-badge">
-        ✅ REAL MACHINE LEARNING DEMONSTRATION — Genuine CICIDS2017 DoS Hulk samples cycled through production inference pipeline.
+        ✅ REAL MACHINE LEARNING DEMONSTRATION — Select any verified CICIDS2017 attack class to cycle genuine flows through the production inference pipeline.
       </div>
 
       <div class="metrics-grid" style="margin-bottom: 20px;">
         <div class="card">
           <div class="card-title">Demonstration Status</div>
           <div class="card-val purple" id="genuine-demo-status">READY</div>
-          <div class="card-sub">Click to start real inference</div>
+          <div class="card-sub">Select attack &amp; run inference</div>
         </div>
         <div class="card">
           <div class="card-title">Last CSV Row Index</div>
           <div class="card-val cyan" id="genuine-demo-row-index">—</div>
-          <div class="card-sub">Rotates through 74860-74864</div>
+          <div class="card-sub" id="genuine-demo-csv-sub">Rotates across 5 verified rows</div>
         </div>
         <div class="card">
           <div class="card-title">Ground Truth Label</div>
@@ -842,7 +842,7 @@ DASHBOARD_HTML = """
         <div class="card">
           <div class="card-title">Predicted Label</div>
           <div class="card-val cyan" id="genuine-demo-prediction">—</div>
-          <div class="card-sub">From XGBoost ML Model</div>
+          <div class="card-sub">From Active ML Model</div>
         </div>
         <div class="card">
           <div class="card-title">Confidence</div>
@@ -856,18 +856,33 @@ DASHBOARD_HTML = """
         </div>
       </div>
 
-      <div style="display: flex; gap: 14px; margin-bottom: 20px;">
-        <button id="btn-genuine-dos-hulk-demo" class="btn btn-emerald" onclick="runGenuineDoSHulkDemo()" style="flex: 1; padding: 16px; font-size: 14px; font-weight: 700;">
-          ▶ RUN GENUINE DOS HULK DEMO
-        </button>
-        <button class="btn btn-secondary" onclick="resetGenuineDoSHulkDemo()" style="flex: 0.3; padding: 16px;">🔄 Reset</button>
+      <div class="control-panel" style="margin-bottom: 16px;">
+        <div class="control-row" style="align-items: center; gap: 14px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 10px; min-width: 280px; flex: 1;">
+            <label for="genuine-attack-select" style="font-size: 12px; color: var(--text-muted); font-weight: 700; white-space: nowrap;">ATTACK CLASS:</label>
+            <select id="genuine-attack-select" class="select-input" style="flex: 1; padding: 12px 14px; font-size: 13px; font-weight: 600;" onchange="updateGenuineDemoButtonLabel()">
+              <option value="DDoS">DDoS — Volumetric Flood (CRITICAL)</option>
+              <option value="DoS Hulk">DoS Hulk — HTTP Flood (HIGH)</option>
+              <option value="Heartbleed">Heartbleed — TLS Buffer Over-Read (CRITICAL)</option>
+              <option value="DoS GoldenEye">DoS GoldenEye — HTTP Keep-Alive Flood (HIGH)</option>
+              <option value="DoS slowloris">DoS slowloris — Slow Header Exhaustion (HIGH)</option>
+              <option value="DoS Slowhttptest">DoS Slowhttptest — Slow HTTP Read/Post (HIGH)</option>
+              <option value="SSH-Patator">SSH-Patator — SSH Brute Force (MEDIUM)</option>
+              <option value="Bot">Bot — C2 Botnet Traffic (MEDIUM)</option>
+            </select>
+          </div>
+          <button id="btn-genuine-dos-hulk-demo" class="btn btn-emerald" onclick="runGenuineDoSHulkDemo()" style="flex: 1.2; padding: 14px 18px; font-size: 14px; font-weight: 700;">
+            ▶ RUN GENUINE DDOS DEMO
+          </button>
+          <button class="btn btn-secondary" onclick="resetGenuineDoSHulkDemo()" style="padding: 14px 18px;">🔄 Reset</button>
+        </div>
       </div>
 
       <div class="card">
         <div class="card-title" style="margin-bottom: 12px;">📊 Detailed Inference Results</div>
         <div id="genuine-demo-results" style="font-size: 13px; color: var(--text-muted); padding: 16px; background: rgba(0,0,0,0.2); border-radius: 8px; border-left: 3px solid var(--accent-cyan);">
           <div style="text-align: center; padding: 24px; color: var(--text-muted);">
-            Press the button above to run a genuine CICIDS2017 DoS Hulk sample through the production inference pipeline.
+            Select an attack class and press the button above to run a genuine CICIDS2017 sample through the production inference pipeline.
           </div>
         </div>
       </div>
@@ -877,7 +892,7 @@ DASHBOARD_HTML = """
         <div style="font-size: 12px; color: #cbd5e1; line-height: 1.7;">
           <div style="display: flex; gap: 12px; margin-bottom: 12px;">
             <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">1.</div>
-            <div><strong>Load Genuine CSV Row:</strong> Selects from verified CICIDS2017 DoS Hulk dataset rows (74860-74864), rotating on each click to avoid AlertEngine deduplication.</div>
+            <div><strong>Load Genuine CSV Row:</strong> Selects from 5 verified CICIDS2017 rows for the chosen attack class, rotating on each click to avoid AlertEngine deduplication.</div>
           </div>
           <div style="display: flex; gap: 12px; margin-bottom: 12px;">
             <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">2.</div>
@@ -885,15 +900,15 @@ DASHBOARD_HTML = """
           </div>
           <div style="display: flex; gap: 12px; margin-bottom: 12px;">
             <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">3.</div>
-            <div><strong>Schema Normalize:</strong> Maps CSV feature names to canonical schema using the existing production feature_schema_mapper, validates 77/77 features, checks for NaN/Inf.</div>
+            <div><strong>Schema Normalize:</strong> Maps CSV feature names to canonical schema using the existing production feature normalizer, validates 77/77 features, checks for NaN/Inf.</div>
           </div>
           <div style="display: flex; gap: 12px; margin-bottom: 12px;">
             <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">4.</div>
-            <div><strong>XGBoost Inference:</strong> Sends normalized feature vector to trained XGBoost model (NO hardcoding, real ML prediction).</div>
+            <div><strong>ML Inference:</strong> Sends normalized feature vector to the active ML model (NO hardcoding, real ML prediction).</div>
           </div>
           <div style="display: flex; gap: 12px; margin-bottom: 12px;">
             <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">5.</div>
-            <div><strong>AlertEngine:</strong> Checks if predicted_label == "DoS Hulk" AND confidence ≥ 0.80, generates alert if both true.</div>
+            <div><strong>AlertEngine:</strong> Checks severity &amp; confidence ≥ 0.80, generates alert with TreeSHAP forensic explanation if triggered.</div>
           </div>
           <div style="display: flex; gap: 12px;">
             <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">6.</div>
@@ -927,6 +942,12 @@ DASHBOARD_HTML = """
           <option value="PortScan">PortScan</option>
           <option value="DDoS">DDoS</option>
           <option value="DoS Hulk">DoS Hulk</option>
+          <option value="Heartbleed">Heartbleed</option>
+          <option value="DoS GoldenEye">DoS GoldenEye</option>
+          <option value="DoS slowloris">DoS slowloris</option>
+          <option value="DoS Slowhttptest">DoS Slowhttptest</option>
+          <option value="SSH-Patator">SSH-Patator</option>
+          <option value="Bot">Bot</option>
           <option value="Web Attack - XSS">Web Attack - XSS</option>
         </select>
       </div>
@@ -2030,9 +2051,19 @@ DASHBOARD_HTML = """
     setInterval(fetchFlows, 1500);
     setInterval(fetchAlerts, 2000);
 
-    // ─── GENUINE DOS HULK DEMO FUNCTIONS ────────────────────────────────────
+    // ─── GENUINE CICIDS2017 ATTACK DEMO FUNCTIONS ─────────────────────────────
+
+    function updateGenuineDemoButtonLabel() {
+      const sel = document.getElementById('genuine-attack-select');
+      const btn = document.getElementById('btn-genuine-dos-hulk-demo');
+      if (sel && btn && !btn.disabled) {
+        btn.innerText = `▶ RUN GENUINE ${sel.value.toUpperCase()} DEMO`;
+      }
+    }
 
     async function runGenuineDoSHulkDemo() {
+      const sel = document.getElementById('genuine-attack-select');
+      const attackType = sel ? sel.value : 'DDoS';
       const btn = document.getElementById('btn-genuine-dos-hulk-demo');
       const statusEl = document.getElementById('genuine-demo-status');
       const resultsEl = document.getElementById('genuine-demo-results');
@@ -2041,12 +2072,13 @@ DASHBOARD_HTML = """
       btn.innerText = 'RUNNING...';
       statusEl.innerText = 'RUNNING...';
       statusEl.style.color = '#facc15';
-      resultsEl.innerHTML = '<div style="text-align: center; padding: 24px; color: var(--text-muted);">Sending genuine CICIDS2017 DoS Hulk sample through production pipeline...</div>';
+      resultsEl.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--text-muted);">Sending genuine CICIDS2017 ${attackType} sample through production pipeline...</div>`;
 
       try {
-        const res = await fetch('/api/demo/dos_hulk/genuine', {
+        const res = await fetch('/api/demo/genuine', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' }
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ attack_type: attackType })
         });
 
         if (!res.ok) {
@@ -2056,8 +2088,6 @@ DASHBOARD_HTML = """
           </div>`;
           statusEl.innerText = 'ERROR';
           statusEl.style.color = 'var(--critical)';
-          btn.innerText = '▶ RUN GENUINE DOS HULK DEMO';
-          btn.disabled = false;
           return;
         }
 
@@ -2069,13 +2099,14 @@ DASHBOARD_HTML = """
           </div>`;
           statusEl.innerText = 'FAILED';
           statusEl.style.color = 'var(--critical)';
-          btn.innerText = '▶ RUN GENUINE DOS HULK DEMO';
-          btn.disabled = false;
           return;
         }
 
         // Update metric cards
         document.getElementById('genuine-demo-row-index').innerText = data.csv_row_index || '—';
+        if (data.csv_filename) {
+          document.getElementById('genuine-demo-csv-sub').innerText = data.csv_filename;
+        }
         document.getElementById('genuine-demo-ground-truth').innerText = data.ground_truth || '—';
         document.getElementById('genuine-demo-prediction').innerText = data.prediction || '—';
         document.getElementById('genuine-demo-confidence').innerText = data.confidence_percent || '—';
@@ -2084,7 +2115,7 @@ DASHBOARD_HTML = """
         document.getElementById('genuine-demo-alert-status').innerText = alertStatus;
 
         // Detailed results display
-        const isSuccess = data.prediction === 'DoS Hulk';
+        const isSuccess = data.prediction === data.ground_truth;
         const resultColor = isSuccess ? 'var(--accent-emerald)' : 'var(--critical)';
         const resultBg = isSuccess ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)';
         const resultBorder = isSuccess ? 'var(--accent-emerald)' : 'var(--critical)';
@@ -2093,7 +2124,7 @@ DASHBOARD_HTML = """
           <div style="border-left: 4px solid ${resultBorder}; background: ${resultBg}; padding: 14px; border-radius: 6px; margin-bottom: 12px;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
               <span style="font-size: 20px;">${isSuccess ? '✅' : '❌'}</span>
-              <span style="font-size: 14px; font-weight: 700; color: ${resultColor};">${isSuccess ? 'DOS HULK DETECTED' : 'PREDICTION: ' + data.prediction}</span>
+              <span style="font-size: 14px; font-weight: 700; color: ${resultColor};">${isSuccess ? data.prediction.toUpperCase() + ' DETECTED' : 'PREDICTION: ' + data.prediction}</span>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px;">
               <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 4px;">
@@ -2117,11 +2148,11 @@ DASHBOARD_HTML = """
 
           <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 6px; font-size: 11px; border-left: 2px solid var(--accent-cyan); margin-bottom: 12px;">
             <div style="color: var(--text-muted); margin-bottom: 6px;"><strong>Inference Details:</strong></div>
-            <div>✓ CSV Row Index: <strong>${data.csv_row_index}</strong></div>
+            <div>✓ Source CSV: <strong>${data.csv_filename || 'CICIDS2017'}</strong> (Row <strong>${data.csv_row_index}</strong>)</div>
             <div>✓ Features Extracted: <strong>${data.features_count}</strong> (77 canonical)</div>
             <div>✓ Schema Validation: <strong>${data.schema_validated ? 'PASS' : 'FAIL'}</strong></div>
             <div>✓ NaN/Inf Check: <strong>${data.nan_inf_check}</strong></div>
-            <div>✓ XGBoost Inference: <strong>${data.inference_success ? 'SUCCESS' : 'FAILED'}</strong></div>
+            <div>✓ ML Inference: <strong>${data.inference_success ? 'SUCCESS' : 'FAILED'}</strong></div>
             <div>✓ Model Used: <strong>${data.model}</strong></div>
             <div>✓ Detection Method: <strong>${data.detection_method}</strong></div>
             ${data.alert_id ? `
@@ -2148,7 +2179,7 @@ DASHBOARD_HTML = """
         statusEl.innerText = isSuccess ? 'DETECTED' : 'COMPLETED';
         statusEl.style.color = isSuccess ? 'var(--accent-emerald)' : 'var(--text-muted)';
 
-        showToast(`DoS Hulk Demo: Prediction = ${data.prediction} (${data.confidence_percent})`);
+        showToast(`${attackType} Demo: Prediction = ${data.prediction} (${data.confidence_percent})`);
 
       } catch (e) {
         resultsEl.innerHTML = `<div style="color: var(--critical); padding: 12px; background: rgba(239,68,68,0.1); border-radius: 6px; border-left: 3px solid var(--critical);">
@@ -2158,8 +2189,8 @@ DASHBOARD_HTML = """
         statusEl.style.color = 'var(--critical)';
         showToast('Demo request failed: ' + e.message);
       } finally {
-        btn.innerText = '▶ RUN GENUINE DOS HULK DEMO';
         btn.disabled = false;
+        updateGenuineDemoButtonLabel();
       }
     }
 
@@ -2167,11 +2198,12 @@ DASHBOARD_HTML = """
       document.getElementById('genuine-demo-status').innerText = 'READY';
       document.getElementById('genuine-demo-status').style.color = 'var(--accent-purple)';
       document.getElementById('genuine-demo-row-index').innerText = '—';
+      document.getElementById('genuine-demo-csv-sub').innerText = 'Rotates across 5 verified rows';
       document.getElementById('genuine-demo-ground-truth').innerText = '—';
       document.getElementById('genuine-demo-prediction').innerText = '—';
       document.getElementById('genuine-demo-confidence').innerText = '—';
       document.getElementById('genuine-demo-alert-status').innerText = '—';
-      document.getElementById('genuine-demo-results').innerHTML = `<div style="text-align: center; padding: 24px; color: var(--text-muted);">Press the button above to run a genuine CICIDS2017 DoS Hulk sample through the production inference pipeline.</div>`;
+      document.getElementById('genuine-demo-results').innerHTML = `<div style="text-align: center; padding: 24px; color: var(--text-muted);">Select an attack class and press the button above to run a genuine CICIDS2017 sample through the production inference pipeline.</div>`;
     }
   </script>
 </body>

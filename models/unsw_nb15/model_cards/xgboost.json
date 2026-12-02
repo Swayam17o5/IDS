@@ -1,0 +1,17 @@
+{
+  "model_id": "xgboost_unsw_nb15",
+  "name": "XGBoost Classifier (UNSW-NB15)",
+  "dataset": "UNSW-NB15",
+  "framework": "xgboost",
+  "file_path": "models/unsw_nb15/xgboost_unsw_nb15.pkl",
+  "feature_count": 42,
+  "classes_count": 10,
+  "metrics": {
+    "accuracy": 0.764114,
+    "precision": 0.833795,
+    "recall": 0.764114,
+    "f1_score": 0.780489,
+    "training_time_seconds": 40.81
+  },
+  "supports_shap": true
+}

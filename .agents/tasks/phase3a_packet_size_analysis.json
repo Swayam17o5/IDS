@@ -1,0 +1,143 @@
+{
+  "timestamp": "2026-10-06T14:24:29.730316",
+  "dos_hulk_reference": {
+    " Fwd Packet Length Max": {
+      "mean": 232.79958281582012,
+      "std": 164.5227042533154,
+      "min": 0.0,
+      "max": 508.0,
+      "median": 325.0,
+      "q25": 0.0,
+      "q75": 357.0,
+      "count": 231073
+    },
+    " Fwd Packet Length Min": {
+      "mean": 0.20640230576484486,
+      "std": 1.0935342234361065,
+      "min": 0.0,
+      "max": 6.0,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "count": 231073
+    },
+    " Fwd Packet Length Mean": {
+      "mean": 44.40759051931347,
+      "std": 39.53736726329227,
+      "min": 0.0,
+      "max": 317.25,
+      "median": 46.25,
+      "q25": 0.0,
+      "q75": 62.8,
+      "count": 231073
+    },
+    " Fwd Packet Length Std": {
+      "mean": 96.06591205042606,
+      "std": 70.76953979189793,
+      "min": 0.0,
+      "max": 244.2191639,
+      "median": 124.3055376,
+      "q25": 0.0,
+      "q75": 146.0383511,
+      "count": 231073
+    },
+    " Bwd Packet Length Min": {
+      "mean": 0.020179770029384654,
+      "std": 5.218832818947662,
+      "min": 0.0,
+      "max": 1448.0,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "count": 231073
+    },
+    " Bwd Packet Length Mean": {
+      "mean": 1281.4404727046037,
+      "std": 929.1730596741908,
+      "min": 0.0,
+      "max": 3865.0,
+      "median": 1656.428571,
+      "q25": 0.0,
+      "q75": 1932.5,
+      "count": 231073
+    },
+    " Bwd Packet Length Std": {
+      "mean": 1638.3364449948663,
+      "std": 1327.5645490202357,
+      "min": 0.0,
+      "max": 6694.376371,
+      "median": 1894.680443,
+      "q25": 0.0,
+      "q75": 2277.23252,
+      "count": 231073
+    },
+    " Packet Length Mean": {
+      "mean": 591.761323907459,
+      "std": 428.46621959119216,
+      "min": 0.0,
+      "max": 1710.714286,
+      "median": 796.6666667,
+      "q25": 0.0,
+      "q75": 914.7692308,
+      "count": 231073
+    },
+    " Packet Length Std": {
+      "mean": 1217.1536577220556,
+      "std": 924.7514360183003,
+      "min": 0.0,
+      "max": 4364.022571,
+      "median": 1513.749734,
+      "q25": 0.0,
+      "q75": 1795.912282,
+      "count": 231073
+    },
+    " Bwd Packets/s": {
+      "mean": 424.53372935730204,
+      "std": 12148.664949688673,
+      "min": 0.0,
+      "max": 1000000.0,
+      "median": 0.060771929,
+      "q25": 0.0,
+      "q75": 0.071265529,
+      "count": 231073
+    },
+    " Total Fwd Packets": {
+      "mean": 5.279656212538895,
+      "std": 2.56582039960376,
+      "min": 1.0,
+      "max": 16.0,
+      "median": 6.0,
+      "q25": 2.0,
+      "q75": 7.0,
+      "count": 231073
+    },
+    " Total Backward Packets": {
+      "mean": 4.205688245705902,
+      "std": 2.925613547902828,
+      "min": 0.0,
+      "max": 11.0,
+      "median": 6.0,
+      "q25": 0.0,
+      "q75": 6.0,
+      "count": 231073
+    }
+  },
+  "synthetic_current": {
+    "fwd_packet_length_mean": 78.6,
+    "fwd_packet_length_std": 31.83771348573889,
+    "fwd_packet_length_min": 54.0,
+    "fwd_packet_length_max": 124.0,
+    "bwd_packet_length_mean": 1038.5,
+    "bwd_packet_length_std": 907.221444852358,
+    "bwd_packet_length_min": 54.0,
+    "bwd_packet_length_max": 1944.0,
+    "avg_packet_size": 398.56666666666666,
+    "packet_length_std": 692.6639485028477,
+    "packet_length_variance": 479783.34555555566
+  },
+  "key_findings": {
+    "avg_packet_size_difference_pct": 0,
+    "issue": "Synthetic has very small average packet size (399 vs ~1200 for DoS Hulk) with ZERO variance",
+    "recommendation": "Increase forward packet sizes and reduce/vary backward sizes to match DoS Hulk distribution"
+  }
+}

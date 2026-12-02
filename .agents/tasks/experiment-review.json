@@ -1,0 +1,58 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "info",
+      "label": "IAT_S effect definitively zero",
+      "description": "All three IAT_S configurations (235µs, 6.5s, 490ms) produce identical results: 0/15 DoS Hulk predictions, 15/15 Benign at 0.984 confidence. Confirmed by raw JSON data. Resolves contradiction with prior claim that IAT_S = 6.5s would fix detection."
+    },
+    {
+      "id": 2,
+      "severity": "info",
+      "label": "40+ features mismatched independent of IAT_S",
+      "description": "TCP flag counts, packet length statistics, payload structure, and window sizes remain identical across all three variants. These features are not IAT_S-dependent and must be addressed separately. Confirmed by cross-variant analysis."
+    },
+    {
+      "id": 3,
+      "severity": "info",
+      "label": "Earlier A/B test reconciliation complete",
+      "description": "Prior timing compression test (80s→40ms) showed no improvement; current 3-way test confirms timing variation (235µs to 6.5s) also shows no improvement. Both tests agree: timing is not the root cause. No contradiction remains."
+    },
+    {
+      "id": 4,
+      "severity": "warning",
+      "label": "Root cause hypothesis untested",
+      "description": "Report identifies payload/length/flag mismatches as likely causes but does not test whether fixing them would improve detection. The leap from 'feature mismatch' to 'redesign generator' is based on correlation, not causal evidence."
+    },
+    {
+      "id": 5,
+      "severity": "warning",
+      "label": "Missing XGBoost feature importance data",
+      "description": "Report acknowledges need to 'show XGBoost feature importance for those same features' but does not provide it. Without importance rankings, the priority order (payload > lengths > flags) is speculative."
+    },
+    {
+      "id": 6,
+      "severity": "info",
+      "label": "Synthetic flows are identically uniform",
+      "description": "All 15 flows in each variant produce identical probability vectors to 16 decimal places. This extreme uniformity (every feature identical across flows) may itself be flagged as anomalous by the model, independent of payload/timing issues."
+    }
+  ],
+  "recommendations": [
+    {
+      "priority": "high",
+      "action": "Before generator redesign, perform targeted ablation tests: fix payload structure only (keeping other features unchanged), re-generate PCAP, re-run XGBoost, record whether DoS Hulk detection improves. Repeat for flag patterns, then packet lengths."
+    },
+    {
+      "priority": "high",
+      "action": "Obtain XGBoost feature importance rankings for all 77 features to validate which mismatched features actually influence the model's decision boundary. Use this to prioritize fixes."
+    },
+    {
+      "priority": "medium",
+      "action": "After determining the highest-impact feature category, redesign the synthetic generator incrementally (one category at a time) rather than attempting a wholesale multi-factor overhaul."
+    }
+  ],
+  "approval_status": "PENDING",
+  "reason": "Experimental design is rigorous and contradiction resolution is correct, but recommendation jumps from 'IAT_S is not the cause' to 'redesign with payloads/lengths/flags' without intermediate evidence. The analysis should validate which feature categories actually affect predictions before committing to generator redesign.",
+  "reviewDoc": "c:\\Major Project\\IDS\\.agents\\tasks\\experiment-review.md"
+}

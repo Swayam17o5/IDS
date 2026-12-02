@@ -1,0 +1,48 @@
+{
+  "validation_date": "2026-10-06",
+  "validation_type": "GENUINE_DOS_HULK_SAMPLES_FROM_CICIDS2017_CSV",
+  "source_dataset": "Wednesday-workingHours.pcap_ISCX.csv",
+  "testing_methodology": [
+    "Test 1: 15 genuine DoS Hulk rows, raw CICFlowMeter 77-feature vectors, no preprocessing",
+    "Test 2: 15 genuine DoS Hulk rows, same features, with StandardScaler preprocessing"
+  ],
+  "test_results": {
+    "test_1_raw_features": {
+      "samples_tested": 15,
+      "correct_dos_hulk_predictions": 0,
+      "detection_rate_percent": 0.0,
+      "dos_hulk_probability_mean": 0.013059,
+      "dos_hulk_probability_range": [0.000178, 0.038888],
+      "benign_probability_mean": 0.967065,
+      "portscan_probability_mean": 0.011169,
+      "overall_confidence_mean": 0.747882
+    },
+    "test_2_with_standardscaler": {
+      "samples_tested": 15,
+      "correct_dos_hulk_predictions": 0,
+      "detection_rate_percent": 0.0,
+      "dos_hulk_probability_mean": 0.000058,
+      "dos_hulk_probability_range": [0.000013, 0.000157],
+      "benign_probability_mean": 0.953706,
+      "portscan_probability_mean": 0.023679,
+      "overall_confidence_mean": 0.953706
+    }
+  },
+  "key_findings": [
+    "Genuine DoS Hulk samples from CICIDS2017 training CSV are classified as Benign (95%+ confidence)",
+    "DoS Hulk probability is <0.04% for ALL tested samples",
+    "Applying StandardScaler WORSENS DoS Hulk probability (0.013 → 0.000058)",
+    "Model default behavior: classify as Benign with high confidence",
+    "X_train.pkl file is corrupted (cannot verify training configuration)",
+    "No scaler artifact exists (contradicts notebook's StandardScaler usage)"
+  ],
+  "root_causes_eliminated": [
+    "Feature extraction: NOT the cause (tested with genuine CICFlowMeter features from CSV)",
+    "Preprocessing: NOT the cause (tested with and without StandardScaler)",
+    "Synthetic generator: NOT TESTED (irrelevant given model fails on genuine data)",
+    "FlowAggregator implementation: NOT TESTED (irrelevant given model fails on genuine data)"
+  ],
+  "root_cause_identified": "XGBoost model failure: Cannot detect DoS Hulk attacks on genuine CICIDS2017 samples",
+  "recommendation": "RETRAIN THE MODEL - current configuration does not detect DoS Hulk attacks",
+  "conclusion": "VALIDATION FAILED - DoS Hulk detection is NOT OPERATIONAL"
+}

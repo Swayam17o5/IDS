@@ -2463,17 +2463,97 @@ def get_dos_hulk_demo_status():
     return DOS_HULK_DEMO_RUNNER.get_status()
 
 
-# ─── GENUINE CICIDS2017 DOS HULK DEMONSTRATION (Dashboard One-Click) ─────────
+# ─── GENUINE CICIDS2017 ATTACK DEMONSTRATIONS (Dashboard One-Click) ──────────
 
-# Rotation state for cycling through verified genuine DoS Hulk rows
-_GENUINE_DOS_HULK_ROWS = [74860, 74861, 74862, 74863, 74864]
-_CURRENT_DOS_HULK_ROW_INDEX = 0
+# Verified genuine CICIDS2017 attack configurations (each rotates across 5 clean rows)
+_GENUINE_ATTACK_DEMOS: Dict[str, Dict[str, Any]] = {
+    "DDoS": {
+        "csv_filename": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "rows": [18883, 18884, 18885, 18886, 18887],
+        "src_subnet": 10,
+        "severity": "CRITICAL",
+    },
+    "DoS Hulk": {
+        "csv_filename": "Wednesday-workingHours.pcap_ISCX.csv",
+        "rows": [74860, 74861, 74862, 74863, 74864],
+        "src_subnet": 1,
+        "severity": "HIGH",
+    },
+    "Heartbleed": {
+        "csv_filename": "Wednesday-workingHours.pcap_ISCX.csv",
+        "rows": [597130, 597175, 597209, 597265, 597277],
+        "src_subnet": 20,
+        "severity": "CRITICAL",
+    },
+    "DoS GoldenEye": {
+        "csv_filename": "Wednesday-workingHours.pcap_ISCX.csv",
+        "rows": [331033, 331034, 331035, 331036, 331037],
+        "src_subnet": 30,
+        "severity": "HIGH",
+    },
+    "DoS slowloris": {
+        "csv_filename": "Wednesday-workingHours.pcap_ISCX.csv",
+        "rows": [6558, 26700, 26701, 26702, 26703],
+        "src_subnet": 40,
+        "severity": "HIGH",
+    },
+    "DoS Slowhttptest": {
+        "csv_filename": "Wednesday-workingHours.pcap_ISCX.csv",
+        "rows": [69275, 69276, 69277, 69278, 69279],
+        "src_subnet": 50,
+        "severity": "HIGH",
+    },
+    "SSH-Patator": {
+        "csv_filename": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "rows": [161989, 161990, 162051, 162052, 162053],
+        "src_subnet": 60,
+        "severity": "MEDIUM",
+    },
+    "Bot": {
+        "csv_filename": "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+        "rows": [24072, 24677, 56376, 56401, 56596],
+        "src_subnet": 70,
+        "severity": "MEDIUM",
+    },
+}
+_GENUINE_ROW_INDEX: Dict[str, int] = {k: 0 for k in _GENUINE_ATTACK_DEMOS}
+_GENUINE_SAMPLE_CACHE: Dict[str, Dict[int, Dict[str, Any]]] = {}
 
 # Test endpoint with no parameters to verify routing works
 @app.post("/api/test/simple-post")
 def test_simple_post():
     """Simple test endpoint with no dependencies"""
     return {"message": "OK", "status": "success"}
+
+@app.get("/api/demo/genuine/attacks")
+def list_genuine_demo_attacks():
+    """Lists supported genuine CICIDS2017 attack demos and whether their source CSV is present."""
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+    attacks = []
+    for name, cfg in _GENUINE_ATTACK_DEMOS.items():
+        csv_path = os.path.join(project_root, cfg["csv_filename"])
+        attacks.append({
+            "attack_type": name,
+            "severity": cfg["severity"],
+            "csv_filename": cfg["csv_filename"],
+            "csv_available": os.path.exists(csv_path),
+            "sample_rows": cfg["rows"],
+        })
+    return {"attacks": attacks}
+
+@app.post("/api/demo/genuine")
+def run_genuine_attack_demo(payload: Dict[str, Any] = Body(default={}), db: Session = Depends(get_db)):
+    """
+    ONE-CLICK Dashboard Demo: Run a genuine CICIDS2017 attack flow (default: DDoS)
+    through the production inference pipeline without any hardcoding.
+    """
+    attack_type = str(payload.get("attack_type", "DDoS")).strip()
+    if attack_type not in _GENUINE_ATTACK_DEMOS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported attack_type '{attack_type}'. Supported: {list(_GENUINE_ATTACK_DEMOS.keys())}"
+        )
+    return _execute_genuine_csv_demo(attack_type, db)
 
 @app.post("/api/demo/dos_hulk/genuine")
 def run_genuine_dos_hulk_demo(db: Session = Depends(get_db)):
@@ -2484,111 +2564,108 @@ def run_genuine_dos_hulk_demo(db: Session = Depends(get_db)):
     1. Selects the next verified genuine DoS Hulk CSV row (rotating through 74860-74864)
     2. Extracts 77 canonical features using the existing production feature schema mapper
     3. Builds a FlowPredictRequest payload
-    4. Calls execute_flow_prediction() to run XGBoost inference (NO hardcoding)
+    4. Calls execute_flow_prediction() to run ML inference (NO hardcoding)
     5. Returns the real prediction, confidence, and whether an alert was generated
     
     The flow cycles through verified rows to avoid AlertEngine deduplication on repeated clicks.
     """
     logger.info("DOS_HULK_GENUINE endpoint invoked")
-    print("[ENDPOINT] run_genuine_dos_hulk_demo called at", __name__)
-    global _CURRENT_DOS_HULK_ROW_INDEX
-    
+    return _execute_genuine_csv_demo("DoS Hulk", db)
+
+
+def _execute_genuine_csv_demo(attack_type: str, db: Session) -> Dict[str, Any]:
+    """Shared runner for genuine CICIDS2017 attack demos using production inference."""
+    cfg = _GENUINE_ATTACK_DEMOS[attack_type]
+    rows = cfg["rows"]
+    slot_idx = _GENUINE_ROW_INDEX[attack_type]
+    csv_row_idx = rows[slot_idx]
+    _GENUINE_ROW_INDEX[attack_type] = (slot_idx + 1) % len(rows)
+
     try:
-        # Step 1: Select next row (rotate through verified genuine DoS Hulk indices)
-        csv_row_idx = _GENUINE_DOS_HULK_ROWS[_CURRENT_DOS_HULK_ROW_INDEX]
-        _CURRENT_DOS_HULK_ROW_INDEX = (_CURRENT_DOS_HULK_ROW_INDEX + 1) % len(_GENUINE_DOS_HULK_ROWS)
-        
-        # Step 2: Load CSV
-        csv_path = os.path.join(os.path.dirname(__file__), "../..", "Wednesday-workingHours.pcap_ISCX.csv")
+        csv_filename = cfg["csv_filename"]
+        csv_path = os.path.join(os.path.dirname(__file__), "../..", csv_filename)
         if not os.path.exists(csv_path):
             return {
                 "status": "error",
-                "message": "Wednesday-workingHours.pcap_ISCX.csv (~500MB) was not found in the project root. For built-in live attack simulations that run without any external CSV, use the 'Authorized Nmap Lab Demo' or 'Offline PCAP Replay' tabs. To enable this specific demo, place Wednesday-workingHours.pcap_ISCX.csv in the project root.",
+                "message": f"{csv_filename} was not found in the project root. For built-in live attack simulations that run without any external CSV, use the 'Authorized Nmap Lab Demo' or 'Offline PCAP Replay' tabs. To enable this specific demo, place {csv_filename} in the project root.",
                 "inference_success": False
             }
-        
-        df = pd.read_csv(csv_path)
-        df.columns = [col.strip() for col in df.columns]
-        
-        if csv_row_idx not in df.index or csv_row_idx >= len(df):
-            raise HTTPException(status_code=500, detail=f"Row {csv_row_idx} not found in CSV")
-        
-        row = df.iloc[csv_row_idx]
-        true_label = str(row["Label"]).strip()
-        
-        if true_label != "DoS Hulk":
-            raise HTTPException(status_code=500, detail=f"Row {csv_row_idx} is {true_label}, not DoS Hulk")
-        
-        # Step 3: Extract raw features (exclude Label column)
-        raw_features = {}
-        for col in df.columns:
-            if col != "Label":
-                raw_features[col] = float(row[col])
-        
-        # Step 4: Use PRODUCTION feature schema mapper (normalize_for_xgboost)
+
+        # Load and cache the verified sample rows for this attack type so repeated clicks are instant
+        if attack_type not in _GENUINE_SAMPLE_CACHE:
+            df = pd.read_csv(csv_path, low_memory=False)
+            df.columns = [col.strip() for col in df.columns]
+            cached_rows: Dict[int, Dict[str, Any]] = {}
+            for idx in rows:
+                if idx not in df.index or idx >= len(df):
+                    raise HTTPException(status_code=500, detail=f"Row {idx} not found in {csv_filename}")
+                row_data = df.iloc[idx]
+                row_label = str(row_data["Label"]).strip()
+                if row_label != attack_type:
+                    raise HTTPException(status_code=500, detail=f"Row {idx} is {row_label}, not {attack_type}")
+                cached_rows[idx] = {
+                    "label": row_label,
+                    "dst_port": int(float(row_data["Destination Port"])),
+                    "duration_seconds": float(row_data["Flow Duration"]) / 1_000_000.0,
+                    "total_packets": int(float(row_data["Total Fwd Packets"]) + float(row_data["Total Backward Packets"])),
+                    "raw_features": {col: float(row_data[col]) for col in df.columns if col != "Label"},
+                }
+            _GENUINE_SAMPLE_CACHE[attack_type] = cached_rows
+
+        sample = _GENUINE_SAMPLE_CACHE[attack_type][csv_row_idx]
+        true_label = sample["label"]
+        raw_features = sample["raw_features"]
+
+        # Use PRODUCTION feature schema mapper (normalize_for_xgboost)
         try:
-            df_for_xgboost = normalize_for_xgboost(
-                raw_features,
-                list(MODELS["xgboost"].feature_names_in_)
-            )
+            target_cols = list(MODELS["xgboost"].feature_names_in_) if "xgboost" in MODELS else list(CANONICAL_FEATURES)
+            df_for_xgboost = normalize_for_xgboost(raw_features, target_cols)
         except Exception as e:
             logger.error(f"Schema mapper failed: {e}")
             raise HTTPException(status_code=500, detail=f"Feature schema mapping failed: {str(e)}")
-        
-        # Step 5: Validate schema
+
         if df_for_xgboost.shape[1] != 77:
             raise HTTPException(status_code=500, detail=f"Feature count mismatch: {df_for_xgboost.shape[1]} != 77")
-        
-        if list(df_for_xgboost.columns) != list(MODELS["xgboost"].feature_names_in_):
+
+        if "xgboost" in MODELS and list(df_for_xgboost.columns) != list(MODELS["xgboost"].feature_names_in_):
             raise HTTPException(status_code=500, detail="Feature names don't match model expectations")
-        
-        # Check for NaN/Inf
+
         if pd.isna(df_for_xgboost).any().any() or np.isinf(df_for_xgboost).any().any():
             raise HTTPException(status_code=500, detail="Feature vector contains NaN or Inf")
-        
-        # Step 6: Build FlowPredictRequest with metadata
-        # Use varied metadata to avoid AlertEngine deduplication
-        src_octet = (csv_row_idx % 254) + 1
-        dst_port = int(float(row["Destination Port"]))
+
         protocol = int(float(df_for_xgboost.iloc[0]["Protocol"]))
-        duration_seconds = float(row["Flow Duration"]) / 1_000_000.0
-        total_packets = int(
-            float(row["Total Fwd Packets"]) +
-            float(row["Total Backward Packets"])
-        )
-        
         features_dict = {
             feature: float(df_for_xgboost.iloc[0][feature])
             for feature in CANONICAL_FEATURES
         }
-        
+
         req = FlowPredictRequest(
             features=features_dict,
             metadata={
-                "src_ip": f"192.168.1.{src_octet}",
+                "src_ip": f"192.168.{cfg['src_subnet']}.{10 + slot_idx}",
                 "dst_ip": "10.0.0.1",
                 "src_port": 50000 + (csv_row_idx % 10000),
-                "dst_port": dst_port,
+                "dst_port": sample["dst_port"],
                 "protocol": protocol,
-                "duration_seconds": duration_seconds,
-                "total_packets": total_packets
+                "duration_seconds": sample["duration_seconds"],
+                "total_packets": sample["total_packets"],
             }
         )
-        
-        # Step 7: Call PRODUCTION execute_flow_prediction() (no hardcoding)
+
+        # Call PRODUCTION execute_flow_prediction() (no hardcoding)
         response = execute_flow_prediction(req, db)
-        
-        # Step 8: Extract key results
+
         prediction = response.get("prediction", "Unknown")
         confidence = response.get("confidence", 0.0)
         model_used = response.get("model", "unknown")
         detection_method = response.get("final_verdict", {}).get("detection_method", "UNKNOWN")
         alert_generated = response.get("alert_generated") is not None
         alert_info = response.get("alert_generated") or {}
-        
-        # Return dashboard-friendly response
+
         return {
             "status": "success",
+            "attack_type": attack_type,
+            "csv_filename": csv_filename,
             "csv_row_index": csv_row_idx,
             "ground_truth": true_label,
             "prediction": prediction,
@@ -2603,13 +2680,13 @@ def run_genuine_dos_hulk_demo(db: Session = Depends(get_db)):
             "features_count": 77,
             "nan_inf_check": "PASS",
             "inference_success": True,
-            "message": f"Genuine DoS Hulk sample (row {csv_row_idx}) successfully processed through production pipeline"
+            "message": f"Genuine {attack_type} sample (row {csv_row_idx}) successfully processed through production pipeline"
         }
-    
+
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Genuine DoS Hulk demo failed: {e}", exc_info=True)
+        logger.error(f"Genuine {attack_type} demo failed: {e}", exc_info=True)
         return {
             "status": "error",
             "message": str(e),

@@ -1,0 +1,166 @@
+{
+  "test": "AFTER_FIX_WITH_MAPPER",
+  "dos_hulk_predictions": [
+    {
+      "sample_idx": 0,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999476671218872,
+      "benign_probability": 1.0292024853697512e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 1,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.999940037727356,
+      "benign_probability": 1.874961526482366e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 2,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9995254278182983,
+      "benign_probability": 0.0004717804549727589,
+      "correct": true
+    },
+    {
+      "sample_idx": 3,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999535083770752,
+      "benign_probability": 1.4685296264360659e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 4,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999591112136841,
+      "benign_probability": 1.602021438884549e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 5,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999663829803467,
+      "benign_probability": 9.659492206992581e-06,
+      "correct": true
+    },
+    {
+      "sample_idx": 6,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999455213546753,
+      "benign_probability": 1.060253634932451e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 7,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999539852142334,
+      "benign_probability": 1.41981818160275e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 8,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9648243188858032,
+      "benign_probability": 0.034981295466423035,
+      "correct": true
+    },
+    {
+      "sample_idx": 9,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999681711196899,
+      "benign_probability": 1.1993169209745247e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 10,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999804496765137,
+      "benign_probability": 1.1519129657244775e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 11,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999692440032959,
+      "benign_probability": 1.2324093404458836e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 12,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999121427536011,
+      "benign_probability": 1.21293951451662e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 13,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999580383300781,
+      "benign_probability": 1.2072341633029282e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 14,
+      "predicted_class": 0,
+      "predicted_label": "Benign",
+      "dos_hulk_probability": 0.21952560544013977,
+      "benign_probability": 0.7797583937644958,
+      "correct": false
+    },
+    {
+      "sample_idx": 15,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9999634027481079,
+      "benign_probability": 1.3518132618628442e-05,
+      "correct": true
+    },
+    {
+      "sample_idx": 16,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9234351515769958,
+      "benign_probability": 0.07643972337245941,
+      "correct": true
+    },
+    {
+      "sample_idx": 17,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.999977707862854,
+      "benign_probability": 8.143583727360237e-06,
+      "correct": true
+    },
+    {
+      "sample_idx": 18,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.5712918639183044,
+      "benign_probability": 0.4283328652381897,
+      "correct": true
+    },
+    {
+      "sample_idx": 19,
+      "predicted_class": 4,
+      "predicted_label": "DoS Hulk",
+      "dos_hulk_probability": 0.9875634908676147,
+      "benign_probability": 0.012394459918141365,
+      "correct": true
+    }
+  ],
+  "benign_predictions": []
+}

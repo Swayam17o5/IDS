@@ -1,0 +1,801 @@
+{
+  "timestamp": "2026-10-06T13:26:32.407929",
+  "methodology": "Per-feature perturbation analysis (set each feature to 0 and measure PortScan probability change)",
+  "synthetic_flow": {
+    "source_pcap": "C:\\Major Project\\IDS\\scratch\\reproduce_phase1a.pcap",
+    "predicted_class": "PortScan",
+    "confidence": 0.9999967813491821,
+    "portscan_prob": 0.9999967813491821,
+    "dos_hulk_prob": 2.765399642612465e-07
+  },
+  "perturbation_analysis": {
+    "sum_positive_deltas": 0.00020623207092285156,
+    "sum_negative_deltas": -1.7881393432617188e-05,
+    "total_delta": 0.00018835067749023438
+  },
+  "top_20_features": [
+    {
+      "rank": 1,
+      "feature_name": "Avg Packet Size",
+      "feature_idx": 52,
+      "synthetic_value": 399.6666666666667,
+      "importance_delta": 0.000118255615234375,
+      "dos_hulk_reference": null,
+      "portscan_reference": null
+    },
+    {
+      "rank": 2,
+      "feature_name": "Init Bwd Win Bytes",
+      "feature_idx": 66,
+      "synthetic_value": 235.0,
+      "importance_delta": 2.765655517578125e-05,
+      "dos_hulk_reference": null,
+      "portscan_reference": null
+    },
+    {
+      "rank": 3,
+      "feature_name": "Init Fwd Win Bytes",
+      "feature_idx": 65,
+      "synthetic_value": 29200.0,
+      "importance_delta": 2.3245811462402344e-05,
+      "dos_hulk_reference": null,
+      "portscan_reference": null
+    },
+    {
+      "rank": 4,
+      "feature_name": "Flow Bytes/s",
+      "feature_idx": 14,
+      "synthetic_value": 4360.004158023985,
+      "importance_delta": 1.1324882507324219e-05,
+      "dos_hulk_reference": null,
+      "portscan_reference": null
+    },
+    {
+      "rank": 5,
+      "feature_name": "Fwd Packets/s",
+      "feature_idx": 36,
+      "synthetic_value": 7.272734208547098,
+      "importance_delta": 7.033348083496094e-06,
+      "dos_hulk_reference": null,
+      "portscan_reference": null
+    },
+    {
+      "rank": 6,
+      "feature_name": "PSH Flag Count",
+      "feature_idx": 46,
+      "synthetic_value": 6.0,
+      "importance_delta": 6.4373016357421875e-06,
+      "dos_hulk_reference": {
+        "mean": 0.06313156448395096,
+        "std": 0.2431999712441169,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "portscan_reference": null
+    },
+    {
+      "rank": 7,
+      "feature_name": "Flow IAT Min",
+      "feature_idx": 19,
+      "synthetic_value": 99998.95095825195,
+      "importance_delta": 5.602836608886719e-06,
+      "dos_hulk_reference": {
+        "mean": 751.3307785851224,
+        "std": 244060.2201328704,
+        "min": -13.0,
+        "max": 114000000.0
+      },
+      "portscan_reference": null
+    },
+    {
+      "rank": 8,
+      "feature_name": "Fwd Packets Length Total",
+      "feature_idx": 4,
+      "synthetic_value": 642.0,
+      "importance_delta": -3.0994415283203125e-06,
+      "dos_hulk_reference": null,
+      "portscan_reference": null
+    },
+    {
+      "rank": 9,
+      "feature_name": "Protocol",
+      "feature_idx": 0,
+      "synthetic_value": 6.0,
+      "importance_delta": -2.86102294921875e-06,
+      "dos_hulk_reference": null,
+      "portscan_reference": null
+    },
+    {
+      "rank": 10,
+      "feature_name": "Flow Duration",
+      "feature_idx": 1,
+      "synthetic_value": 1099998.950958252,
+      "importance_delta": -2.6226043701171875e-06,
+      "dos_hulk_reference": {
+        "mean": 57081731.892605364,
+        "std": 46018233.5232264,
+        "min": 0.0,
+        "max": 119968626.0
+      },
+      "portscan_reference": null
+    },
+    {
+      "rank": 11,
+      "feature_name": "Packet Length Variance",
+      "feature_idx": 42,
+      "synthetic_value": 479169.88888888876,
+      "importance_delta": 2.0265579223632812e-06,
+      "dos_hulk_reference": {
+        "mean": 2336655.323513144,
+        "std": 2249845.5325358775,
+        "min": 0.0,
+        "max": 19000000.0
+      },
+      "portscan_reference": null
+    },
+    {
+      "rank": 12,
+      "feature_name": "Flow IAT Mean",
+      "feature_idx": 16,
+      "synthetic_value": 199999.80926513672,
+      "importance_delta": -1.7881393432617188e-06,
+      "dos_hulk_reference": {
+        "mean": 4779449.431483857,
+        "std": 4044461.813820278,
+        "min": 0.0,
+        "max": 114000000.0
+      },
+      "portscan_reference": null
+    },
+    {
+      "rank": 13,
+      "feature_name": "ACK Flag Count",
+      "feature_idx": 47,
+      "synthetic_value": 11.0,
+      "importance_delta": -1.7881393432617188e-06,
+      "dos_hulk_reference": {
+        "mean": 0.6827496072669675,
+        "std": 0.46540683108986414,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "portscan_reference": null
+    },
+    {
+      "rank": 14,
+      "feature_name": "Bwd Packet Length Mean",
+      "feature_idx": 12,
+      "synthetic_value": 1038.5,
+      "importance_delta": 1.5497207641601562e-06,
+      "dos_hulk_reference": {
+        "mean": 1281.4404727046037,
+        "std": 929.1730596741908,
+        "min": 0.0,
+        "max": 3865.0
+      },
+      "portscan_reference": null
+    },
+    {
+      "rank": 15,
+      "feature_name": "Flow Packets/s",
+      "feature_idx": 15,
+      "synthetic_value": 10.909101312820646,
+      "importance_delta": -1.5497207641601562e-06,
+      "dos_hulk_reference": {
+        "mean": Infinity,
+        "std": NaN,
+        "min": 0.017486315,
+        "max": Infinity
+      },
+      "portscan_reference": null
+    },
+    {
+      "rank": 16,
+      "feature_name": "Fwd Packet Length Std",
+      "feature_idx": 9,
+      "synthetic_value": 33.8886042793149,
+      "importance_delta": -1.430511474609375e-06,
+      "dos_hulk_reference": {
+        "mean": 96.06591205042606,
+        "std": 70.76953979189793,
+        "min": 0.0,
+        "max": 244.2191639
+      },
+      "portscan_reference": null
+    },
+    {
+      "rank": 17,
+      "feature_name": "Bwd Packets/s",
+      "feature_idx": 37,
+      "synthetic_value": 3.636367104273549,
+      "importance_delta": 1.3113021850585938e-06,
+      "dos_hulk_reference": {
+        "mean": 424.53372935730204,
+        "std": 12148.664949688673,
+        "min": 0.0,
+        "max": 1000000.0
+      },
+      "portscan_reference": null
+    },
+    {
+      "rank": 18,
+      "feature_name": "FIN Flag Count",
+      "feature_idx": 43,
+      "synthetic_value": 1.0,
+      "importance_delta": -1.1920928955078125e-06,
+      "dos_hulk_reference": null,
+      "portscan_reference": null
+    },
+    {
+      "rank": 19,
+      "feature_name": "Flow IAT Max",
+      "feature_idx": 18,
+      "synthetic_value": 300000.1907348633,
+      "importance_delta": 5.960464477539062e-07,
+      "dos_hulk_reference": {
+        "mean": 56693515.047426574,
+        "std": 45654888.36525497,
+        "min": 0.0,
+        "max": 118000000.0
+      },
+      "portscan_reference": null
+    },
+    {
+      "rank": 20,
+      "feature_name": "Fwd IAT Mean",
+      "feature_idx": 21,
+      "synthetic_value": 157142.7072797503,
+      "importance_delta": -5.960464477539062e-07,
+      "dos_hulk_reference": {
+        "mean": 10094339.442846552,
+        "std": 8821201.502445186,
+        "min": 0.0,
+        "max": 114000000.0
+      },
+      "portscan_reference": null
+    }
+  ],
+  "all_77_features": [
+    {
+      "rank": 1,
+      "feature_name": "Avg Packet Size",
+      "synthetic_value": 399.6666666666667,
+      "importance_delta": 0.000118255615234375
+    },
+    {
+      "rank": 2,
+      "feature_name": "Init Bwd Win Bytes",
+      "synthetic_value": 235.0,
+      "importance_delta": 2.765655517578125e-05
+    },
+    {
+      "rank": 3,
+      "feature_name": "Init Fwd Win Bytes",
+      "synthetic_value": 29200.0,
+      "importance_delta": 2.3245811462402344e-05
+    },
+    {
+      "rank": 4,
+      "feature_name": "Flow Bytes/s",
+      "synthetic_value": 4360.004158023985,
+      "importance_delta": 1.1324882507324219e-05
+    },
+    {
+      "rank": 5,
+      "feature_name": "Fwd Packets/s",
+      "synthetic_value": 7.272734208547098,
+      "importance_delta": 7.033348083496094e-06
+    },
+    {
+      "rank": 6,
+      "feature_name": "PSH Flag Count",
+      "synthetic_value": 6.0,
+      "importance_delta": 6.4373016357421875e-06
+    },
+    {
+      "rank": 7,
+      "feature_name": "Flow IAT Min",
+      "synthetic_value": 99998.95095825195,
+      "importance_delta": 5.602836608886719e-06
+    },
+    {
+      "rank": 8,
+      "feature_name": "Fwd Packets Length Total",
+      "synthetic_value": 642.0,
+      "importance_delta": -3.0994415283203125e-06
+    },
+    {
+      "rank": 9,
+      "feature_name": "Protocol",
+      "synthetic_value": 6.0,
+      "importance_delta": -2.86102294921875e-06
+    },
+    {
+      "rank": 10,
+      "feature_name": "Flow Duration",
+      "synthetic_value": 1099998.950958252,
+      "importance_delta": -2.6226043701171875e-06
+    },
+    {
+      "rank": 11,
+      "feature_name": "Packet Length Variance",
+      "synthetic_value": 479169.88888888876,
+      "importance_delta": 2.0265579223632812e-06
+    },
+    {
+      "rank": 12,
+      "feature_name": "Flow IAT Mean",
+      "synthetic_value": 199999.80926513672,
+      "importance_delta": -1.7881393432617188e-06
+    },
+    {
+      "rank": 13,
+      "feature_name": "ACK Flag Count",
+      "synthetic_value": 11.0,
+      "importance_delta": -1.7881393432617188e-06
+    },
+    {
+      "rank": 14,
+      "feature_name": "Bwd Packet Length Mean",
+      "synthetic_value": 1038.5,
+      "importance_delta": 1.5497207641601562e-06
+    },
+    {
+      "rank": 15,
+      "feature_name": "Flow Packets/s",
+      "synthetic_value": 10.909101312820646,
+      "importance_delta": -1.5497207641601562e-06
+    },
+    {
+      "rank": 16,
+      "feature_name": "Fwd Packet Length Std",
+      "synthetic_value": 33.8886042793149,
+      "importance_delta": -1.430511474609375e-06
+    },
+    {
+      "rank": 17,
+      "feature_name": "Bwd Packets/s",
+      "synthetic_value": 3.636367104273549,
+      "importance_delta": 1.3113021850585938e-06
+    },
+    {
+      "rank": 18,
+      "feature_name": "FIN Flag Count",
+      "synthetic_value": 1.0,
+      "importance_delta": -1.1920928955078125e-06
+    },
+    {
+      "rank": 19,
+      "feature_name": "Flow IAT Max",
+      "synthetic_value": 300000.1907348633,
+      "importance_delta": 5.960464477539062e-07
+    },
+    {
+      "rank": 20,
+      "feature_name": "Fwd IAT Mean",
+      "synthetic_value": 157142.7072797503,
+      "importance_delta": -5.960464477539062e-07
+    },
+    {
+      "rank": 21,
+      "feature_name": "Bwd Packets Length Total",
+      "synthetic_value": 4154.0,
+      "importance_delta": 4.76837158203125e-07
+    },
+    {
+      "rank": 22,
+      "feature_name": "Bwd Packet Length Max",
+      "synthetic_value": 1944.0,
+      "importance_delta": -4.76837158203125e-07
+    },
+    {
+      "rank": 23,
+      "feature_name": "Total Fwd Packets",
+      "synthetic_value": 8.0,
+      "importance_delta": 3.5762786865234375e-07
+    },
+    {
+      "rank": 24,
+      "feature_name": "Total Backward Packets",
+      "synthetic_value": 4.0,
+      "importance_delta": -2.384185791015625e-07
+    },
+    {
+      "rank": 25,
+      "feature_name": "Bwd Packet Length Std",
+      "synthetic_value": 907.221444852358,
+      "importance_delta": 2.384185791015625e-07
+    },
+    {
+      "rank": 26,
+      "feature_name": "Fwd Packet Length Max",
+      "synthetic_value": 124.0,
+      "importance_delta": 1.1920928955078125e-07
+    },
+    {
+      "rank": 27,
+      "feature_name": "Fwd Packet Length Min",
+      "synthetic_value": 54.0,
+      "importance_delta": -1.1920928955078125e-07
+    },
+    {
+      "rank": 28,
+      "feature_name": "Bwd Packet Length Min",
+      "synthetic_value": 54.0,
+      "importance_delta": -1.1920928955078125e-07
+    },
+    {
+      "rank": 29,
+      "feature_name": "Fwd Packet Length Mean",
+      "synthetic_value": 80.25,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 30,
+      "feature_name": "Flow IAT Std",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 31,
+      "feature_name": "Fwd IAT Total",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 32,
+      "feature_name": "Fwd IAT Std",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 33,
+      "feature_name": "Fwd IAT Max",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 34,
+      "feature_name": "Fwd IAT Min",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 35,
+      "feature_name": "Bwd IAT Total",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 36,
+      "feature_name": "Bwd IAT Mean",
+      "synthetic_value": 299999.7138977051,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 37,
+      "feature_name": "Bwd IAT Std",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 38,
+      "feature_name": "Bwd IAT Max",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 39,
+      "feature_name": "Bwd IAT Min",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 40,
+      "feature_name": "Fwd PSH Flags",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 41,
+      "feature_name": "Bwd PSH Flags",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 42,
+      "feature_name": "Fwd URG Flags",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 43,
+      "feature_name": "Bwd URG Flags",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 44,
+      "feature_name": "Fwd Header Length",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 45,
+      "feature_name": "Bwd Header Length",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 46,
+      "feature_name": "Packet Length Min",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 47,
+      "feature_name": "Packet Length Max",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 48,
+      "feature_name": "Packet Length Mean",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 49,
+      "feature_name": "Packet Length Std",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 50,
+      "feature_name": "SYN Flag Count",
+      "synthetic_value": 2.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 51,
+      "feature_name": "RST Flag Count",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 52,
+      "feature_name": "URG Flag Count",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 53,
+      "feature_name": "CWE Flag Count",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 54,
+      "feature_name": "ECE Flag Count",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 55,
+      "feature_name": "Down/Up Ratio",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 56,
+      "feature_name": "Avg Fwd Segment Size",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 57,
+      "feature_name": "Avg Bwd Segment Size",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 58,
+      "feature_name": "Fwd Avg Bytes/Bulk",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 59,
+      "feature_name": "Fwd Avg Packets/Bulk",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 60,
+      "feature_name": "Fwd Avg Bulk Rate",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 61,
+      "feature_name": "Bwd Avg Bytes/Bulk",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 62,
+      "feature_name": "Bwd Avg Packets/Bulk",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 63,
+      "feature_name": "Bwd Avg Bulk Rate",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 64,
+      "feature_name": "Subflow Fwd Packets",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 65,
+      "feature_name": "Subflow Fwd Bytes",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 66,
+      "feature_name": "Subflow Bwd Packets",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 67,
+      "feature_name": "Subflow Bwd Bytes",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 68,
+      "feature_name": "Fwd Act Data Packets",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 69,
+      "feature_name": "Fwd Seg Size Min",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 70,
+      "feature_name": "Active Mean",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 71,
+      "feature_name": "Active Std",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 72,
+      "feature_name": "Active Max",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 73,
+      "feature_name": "Active Min",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 74,
+      "feature_name": "Idle Mean",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 75,
+      "feature_name": "Idle Std",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 76,
+      "feature_name": "Idle Max",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    },
+    {
+      "rank": 77,
+      "feature_name": "Idle Min",
+      "synthetic_value": 0.0,
+      "importance_delta": 0.0
+    }
+  ],
+  "complete_77_feature_vector": {
+    "Protocol": 6.0,
+    "Flow Duration": 1099998.950958252,
+    "Total Fwd Packets": 8.0,
+    "Total Backward Packets": 4.0,
+    "Fwd Packets Length Total": 642.0,
+    "Bwd Packets Length Total": 4154.0,
+    "Fwd Packet Length Max": 124.0,
+    "Fwd Packet Length Min": 54.0,
+    "Fwd Packet Length Mean": 80.25,
+    "Fwd Packet Length Std": 33.8886042793149,
+    "Bwd Packet Length Max": 1944.0,
+    "Bwd Packet Length Min": 54.0,
+    "Bwd Packet Length Mean": 1038.5,
+    "Bwd Packet Length Std": 907.221444852358,
+    "Flow Bytes/s": 4360.004158023985,
+    "Flow Packets/s": 10.909101312820646,
+    "Flow IAT Mean": 199999.80926513672,
+    "Flow IAT Max": 300000.1907348633,
+    "Flow IAT Min": 99998.95095825195,
+    "Fwd IAT Mean": 157142.7072797503,
+    "Bwd IAT Mean": 299999.7138977051,
+    "Fwd Packets/s": 7.272734208547098,
+    "Bwd Packets/s": 3.636367104273549,
+    "SYN Flag Count": 2.0,
+    "ACK Flag Count": 11.0,
+    "FIN Flag Count": 1.0,
+    "PSH Flag Count": 6.0,
+    "RST Flag Count": 0.0,
+    "Init Fwd Win Bytes": 29200.0,
+    "Init Bwd Win Bytes": 235.0,
+    "Avg Packet Size": 399.6666666666667,
+    "Packet Length Variance": 479169.88888888876,
+    "Flow IAT Std": 0.0,
+    "Fwd IAT Total": 0.0,
+    "Fwd IAT Std": 0.0,
+    "Fwd IAT Max": 0.0,
+    "Fwd IAT Min": 0.0,
+    "Bwd IAT Total": 0.0,
+    "Bwd IAT Std": 0.0,
+    "Bwd IAT Max": 0.0,
+    "Bwd IAT Min": 0.0,
+    "Fwd PSH Flags": 0.0,
+    "Bwd PSH Flags": 0.0,
+    "Fwd URG Flags": 0.0,
+    "Bwd URG Flags": 0.0,
+    "Fwd Header Length": 0.0,
+    "Bwd Header Length": 0.0,
+    "Packet Length Min": 0.0,
+    "Packet Length Max": 0.0,
+    "Packet Length Mean": 0.0,
+    "Packet Length Std": 0.0,
+    "URG Flag Count": 0.0,
+    "CWE Flag Count": 0.0,
+    "ECE Flag Count": 0.0,
+    "Down/Up Ratio": 0.0,
+    "Avg Fwd Segment Size": 0.0,
+    "Avg Bwd Segment Size": 0.0,
+    "Fwd Avg Bytes/Bulk": 0.0,
+    "Fwd Avg Packets/Bulk": 0.0,
+    "Fwd Avg Bulk Rate": 0.0,
+    "Bwd Avg Bytes/Bulk": 0.0,
+    "Bwd Avg Packets/Bulk": 0.0,
+    "Bwd Avg Bulk Rate": 0.0,
+    "Subflow Fwd Packets": 0.0,
+    "Subflow Fwd Bytes": 0.0,
+    "Subflow Bwd Packets": 0.0,
+    "Subflow Bwd Bytes": 0.0,
+    "Fwd Act Data Packets": 0.0,
+    "Fwd Seg Size Min": 0.0,
+    "Active Mean": 0.0,
+    "Active Std": 0.0,
+    "Active Max": 0.0,
+    "Active Min": 0.0,
+    "Idle Mean": 0.0,
+    "Idle Std": 0.0,
+    "Idle Max": 0.0,
+    "Idle Min": 0.0
+  }
+}

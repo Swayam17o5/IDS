@@ -2501,7 +2501,11 @@ def run_genuine_dos_hulk_demo(db: Session = Depends(get_db)):
         # Step 2: Load CSV
         csv_path = os.path.join(os.path.dirname(__file__), "../..", "Wednesday-workingHours.pcap_ISCX.csv")
         if not os.path.exists(csv_path):
-            raise HTTPException(status_code=500, detail=f"CSV not found: {csv_path}")
+            return {
+                "status": "error",
+                "message": "Wednesday-workingHours.pcap_ISCX.csv (~500MB) was not found in the project root. For built-in live attack simulations that run without any external CSV, use the 'Authorized Nmap Lab Demo' or 'Offline PCAP Replay' tabs. To enable this specific demo, place Wednesday-workingHours.pcap_ISCX.csv in the project root.",
+                "inference_success": False
+            }
         
         df = pd.read_csv(csv_path)
         df.columns = [col.strip() for col in df.columns]

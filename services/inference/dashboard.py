@@ -130,10 +130,10 @@ DASHBOARD_HTML = """
     .nav-tabs {
       display: flex; gap: 6px; padding: 10px 28px;
       background: rgba(10, 16, 28, 0.95); border-bottom: 1px solid var(--card-border);
-      overflow-x: auto;
+      overflow-x: hidden; overflow: hidden; flex-wrap: nowrap; justify-content: center;
     }
     .tab-btn {
-      padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
       cursor: pointer; border: 1px solid transparent; background: transparent; color: var(--text-muted);
       display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease;
       white-space: nowrap; font-family: 'Plus Jakarta Sans', sans-serif;
@@ -147,6 +147,15 @@ DASHBOARD_HTML = """
       font-size: 10px; padding: 1px 6px; border-radius: 10px;
       background: rgba(255,255,255,0.1); color: #fff; font-family: 'JetBrains Mono', monospace;
     }
+    .badge.src-live {
+      background: rgba(0,240,255,0.10); color: var(--accent-cyan); border: 1px solid rgba(0,240,255,0.35);
+      font-family: 'JetBrains Mono', monospace; font-size: 9px; padding: 2px 6px; border-radius: 4px; white-space: nowrap;
+    }
+    .badge.src-flow {
+      background: rgba(168,85,247,0.12); color: #c084fc; border: 1px solid rgba(168,85,247,0.4);
+      font-family: 'JetBrains Mono', monospace; font-size: 9px; padding: 2px 6px; border-radius: 4px; white-space: nowrap;
+    }
+    .badge.CONTAINED { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.45); }
 
     main { padding: 22px 28px; flex: 1; display: flex; flex-direction: column; gap: 20px; max-width: 1700px; margin: 0 auto; width: 100%; }
 
@@ -333,14 +342,47 @@ DASHBOARD_HTML = """
     .form-group textarea, .fp-form-group textarea { resize: vertical; min-height: 60px; }
     .btn-fp-submit { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 700; }
 
-    /* Toast */
+    /* Toast (simple system toasts) */
     .toast {
-      position: fixed; bottom: 20px; right: 20px;
-      background: #0f172a; border: 1px solid var(--accent-cyan);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(0, 240, 255, 0.25);
-      color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      position: fixed; bottom: 20px; left: 20px;
+      background: #0f172a; border: 1px solid rgba(0,240,255,0.4);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
       z-index: 2000; display: flex; align-items: center; gap: 8px;
+      animation: toastIn 0.25s ease;
     }
+    @keyframes toastIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+    /* Rich alert toasts — bottom-right stack */
+    #alert-toast-stack {
+      position: fixed; bottom: 20px; right: 20px;
+      display: flex; flex-direction: column-reverse; gap: 10px;
+      z-index: 3000; max-width: 380px; width: 100%;
+    }
+    .alert-toast {
+      position: relative; overflow: hidden;
+      background: rgba(10, 16, 28, 0.97);
+      border: 1px solid rgba(0,240,255,0.35);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 20px rgba(0,240,255,0.1);
+      border-radius: 10px; padding: 12px 14px 18px 14px;
+      color: #fff; cursor: pointer; user-select: none;
+      animation: toastIn 0.25s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .alert-toast:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(0,0,0,0.65), 0 0 28px rgba(0,240,255,0.15); }
+    .alert-toast .at-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+    .alert-toast .at-title { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14px; }
+    .alert-toast .at-dismiss { background: none; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer; padding: 0 2px; line-height: 1; }
+    .alert-toast .at-dismiss:hover { color: #fff; }
+    .alert-toast .at-meta { font-size: 11px; color: #94a3b8; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .alert-toast .at-hint { font-size: 11px; color: var(--accent-cyan); font-weight: 700; opacity: 0.85; }
+    .alert-toast .at-progress { position: absolute; bottom: 0; left: 0; height: 3px; border-radius: 0 0 10px 10px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+      transition: width linear; }
+    .alert-toast.CRITICAL { border-color: rgba(239,68,68,0.6); box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 20px rgba(239,68,68,0.15); }
+    .alert-toast.CRITICAL .at-progress { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .alert-toast.HIGH { border-color: rgba(249,115,22,0.5); }
+    .alert-toast.HIGH .at-progress { background: linear-gradient(90deg, #f97316, #facc15); }
 
     .lab-badge {
       background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4);
@@ -368,6 +410,9 @@ DASHBOARD_HTML = """
         <span class="cap-dot"></span>
         <span id="header-cap-label">Capture: IDLE</span>
       </div>
+      <button id="btn-sound-toggle" class="btn-change-network" onclick="toggleSound()" title="Toggle alert sound">
+        <span id="sound-icon">🔔</span> Sound: <span id="sound-label">ON</span>
+      </button>
       <button class="btn-change-network" onclick="openNetworkModal()">
         <span>⇄</span> Change Network
       </button>
@@ -377,15 +422,15 @@ DASHBOARD_HTML = """
     </div>
   </header>
 
+  <div id="alert-toast-stack"></div>
+
   <nav class="nav-tabs">
     <button class="tab-btn active" onclick="switchTab('tab-live', this)">🛡️ Live Feed & Telemetry</button>
     <button class="tab-btn" onclick="switchTab('tab-timeline', this)">⏱️ Attack Timeline <span class="tab-badge" id="badge-timeline-count">0</span></button>
     <button class="tab-btn" onclick="switchTab('tab-attackers', this)">🎯 Top Attacking IPs</button>
     <button class="tab-btn" onclick="switchTab('tab-incidents', this)">📋 Incident Management <span class="tab-badge" id="badge-incident-count">0</span></button>
     <button class="tab-btn" onclick="switchTab('tab-explain', this)">🧠 Explainability (SHAP)</button>
-    <button class="tab-btn" onclick="switchTab('tab-replay', this)">📼 Offline PCAP Replay</button>
-    <button class="tab-btn" onclick="switchTab('tab-demo', this)">⚡ Authorized Nmap Lab Demo</button>
-    <button class="tab-btn" onclick="switchTab('tab-genuine-dos-hulk-demo', this)">🎯 Genuine Attack Demos</button>
+    <button class="tab-btn" onclick="switchTab('tab-engine', this)">⚙️ Model & Engine</button>
   </nav>
 
   <main>
@@ -464,10 +509,11 @@ DASHBOARD_HTML = """
                 <th>Classification</th>
                 <th>Confidence</th>
                 <th>Model</th>
+                <th>Feed</th>
               </tr>
             </thead>
             <tbody id="flows-body">
-              <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No network flows captured yet.</td></tr>
+              <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">No network flows captured yet.</td></tr>
             </tbody>
           </table>
         </div>
@@ -490,6 +536,7 @@ DASHBOARD_HTML = """
                   <th>Alert ID</th>
                   <th>Severity</th>
                   <th>Attack Type</th>
+                  <th>Feed</th>
                   <th>Confidence</th>
                   <th>Source</th>
                   <th>Destination</th>
@@ -499,7 +546,7 @@ DASHBOARD_HTML = """
                 </tr>
               </thead>
               <tbody id="alerts-body">
-                <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">No alerts recorded. Network clean.</td></tr>
+                <tr><td colspan="10" style="text-align: center; color: var(--text-muted);">No alerts recorded. Network clean.</td></tr>
               </tbody>
             </table>
           </div>
@@ -552,7 +599,10 @@ DASHBOARD_HTML = """
             </select>
             <input type="text" id="timeline-search-ip" class="text-input" placeholder="Filter IP..." oninput="fetchTimeline()">
           </div>
-          <button class="btn btn-secondary" onclick="fetchTimeline()">🔄 Refresh Timeline</button>
+          <div class="btn-group">
+            <button class="btn btn-secondary" onclick="fetchTimeline()">🔄 Refresh Timeline</button>
+            <button class="btn btn-cyan" onclick="exportAlertsCSV()" title="Download all alerts as CSV">📥 Export CSV</button>
+          </div>
         </div>
       </div>
 
@@ -641,11 +691,12 @@ DASHBOARD_HTML = """
                 <th>Linked Alerts</th>
                 <th>Status</th>
                 <th>Created</th>
+                <th>Containment</th>
                 <th>Action</th>
               </tr>
             </thead>
             <tbody id="incidents-body">
-              <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">No incidents recorded.</td></tr>
+              <tr><td colspan="11" style="text-align: center; color: var(--text-muted);">No incidents recorded.</td></tr>
             </tbody>
           </table>
         </div>
@@ -671,9 +722,9 @@ DASHBOARD_HTML = """
 
         <div id="explain-detail-target" style="padding: 24px; background: rgba(0,0,0,0.3); border-radius: 8px; border: 1px solid var(--card-border); text-align: center;">
           <div style="font-size: 28px; margin-bottom: 8px;">🎯</div>
-          <div style="font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px;">Awaiting Incident Telemetry</div>
+          <div style="font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px;">Awaiting Live Intrusion Telemetry</div>
           <div style="font-size: 13px; color: var(--text-muted); max-width: 520px; margin: 0 auto 16px auto; line-height: 1.5;">
-            Trigger an attack demonstration (e.g. <strong>Genuine DoS Hulk</strong> or <strong>Nmap Scan</strong>) or click on any alert in the <strong>Live Alert Feed</strong> to compute and inspect its real-time TreeSHAP forensic feature attribution.
+            Awaiting live intrusion telemetry. Incoming attacks will automatically populate real-time TreeSHAP forensic attributions. Click any attack row in the Live Feed to inspect its feature attributions here.
           </div>
         </div>
       </div>
@@ -696,224 +747,105 @@ DASHBOARD_HTML = """
       </div>
     </div>
 
-    <!-- TAB 6: OFFLINE PCAP REPLAY -->
-    <div id="tab-replay" class="tab-content">
-      <div class="control-panel">
-        <div class="control-row">
-          <div class="btn-group" style="flex: 1; flex-wrap: wrap;">
-            <input type="text" id="replay-file-path" class="text-input" style="flex: 1; min-width: 260px;" placeholder="Path to PCAP file...">
-            <button id="btn-replay-start" class="btn btn-purple" onclick="startReplay()">▶ Start Offline Replay</button>
-            <button id="btn-replay-stop" class="btn btn-rose" onclick="stopReplay()" disabled>⏹ Stop</button>
-          </div>
-          <button class="btn btn-cyan" onclick="generateSyntheticPCAP()">✨ Generate Synthetic Attack PCAP</button>
-        </div>
-      </div>
-
+    <!-- TAB 6: MODEL & ENGINE -->
+    <div id="tab-engine" class="tab-content">
       <div class="metrics-grid">
         <div class="card">
-          <div class="card-title">Replay Pipeline</div>
-          <div class="card-val purple" id="replay-status-text">OFFLINE</div>
-          <div class="card-sub">Zero raw network injection</div>
+          <div class="card-title">Active Inference Engine</div>
+          <div class="card-val cyan" id="eng-model-name" style="font-size: 18px;">—</div>
+          <div class="card-sub" id="eng-mode">REPLAY / INGEST</div>
         </div>
         <div class="card">
-          <div class="card-title">Packets Processed</div>
-          <div class="card-val" id="replay-packets">0</div>
-          <div class="card-sub">Scapy PcapReader</div>
+          <div class="card-title">Registered Models</div>
+          <div class="card-val purple" id="eng-model-count">—</div>
+          <div class="card-sub">Model registry (hot-switchable)</div>
         </div>
         <div class="card">
-          <div class="card-title">Flows Extracted</div>
-          <div class="card-val" id="replay-flows">0</div>
-          <div class="card-sub">77 CICIDS2017 features</div>
+          <div class="card-title">Flow Feature Vector</div>
+          <div class="card-val emerald" id="eng-feature-count">—</div>
+          <div class="card-sub">CICIDS2017 canonical schema</div>
         </div>
         <div class="card">
-          <div class="card-title">Alerts Generated</div>
-          <div class="card-val crit" id="replay-alerts">0</div>
-          <div class="card-sub">Persisted to nids.db</div>
+          <div class="card-title">Avg Inference Latency</div>
+          <div class="card-val" id="eng-lat" style="color: #facc15;">—</div>
+          <div class="card-sub"><span id="eng-lat-total">—</span> E2E (p95: <span id="eng-lat-p95">—</span>)</div>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title" style="margin-bottom: 12px;">📼 PCAP Replay Execution History</div>
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Replay ID</th>
-                <th>Filename</th>
-                <th>Status</th>
-                <th>Packets</th>
-                <th>Flows</th>
-                <th>Alerts</th>
-                <th>Duration</th>
-                <th>Started</th>
-              </tr>
-            </thead>
-            <tbody id="replay-history-body">
-              <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No replay history recorded.</td></tr>
-            </tbody>
-          </table>
+        <div class="card">
+          <div class="card-title">Alert Confidence Gate</div>
+          <div class="card-val crit" id="policy-conf">—</div>
+          <div class="card-sub">Minimum ML confidence</div>
         </div>
-      </div>
-    </div>
-
-    <!-- TAB 7: AUTHORIZED NMAP DEMO -->
-    <div id="tab-demo" class="tab-content">
-      <div class="lab-badge">
-        ⚠️ AUTHORIZED DEMONSTRATION / LAB MODE ONLY — Restricted strictly to loopback (127.0.0.1) and RFC1918 private subnets.
-      </div>
-
-      <div class="control-panel">
-        <div class="control-row">
-          <div class="btn-group" style="flex: 1; flex-wrap: wrap;">
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <span style="font-size: 11px; color: var(--text-muted); font-weight: 700;">TARGET IP:</span>
-              <input type="text" id="demo-target-ip" class="text-input" value="127.0.0.1" style="width: 150px;" oninput="validateDemoTargetUI()">
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <span style="font-size: 11px; color: var(--text-muted); font-weight: 700;">PORTS:</span>
-              <input type="text" id="demo-ports" class="text-input" value="21,22,80,443,3306,8080" style="width: 210px;">
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 4px;">
-              <span style="font-size: 11px; color: var(--text-muted); font-weight: 700;">SCAN TYPE:</span>
-              <select id="demo-scan-type" class="select-input">
-                <option value="syn">TCP SYN Scan (-sS)</option>
-                <option value="connect">TCP Connect Scan (-sT)</option>
-              </select>
-            </div>
-            <div style="display: flex; align-items: flex-end;">
-              <button id="btn-start-demo" class="btn btn-emerald" onclick="startNmapDemo()">⚡ Run Controlled PortScan</button>
-            </div>
-          </div>
-          <div id="demo-validation-msg" style="font-size: 12px; color: #34d399; font-weight: 600;">Authorized Localhost Target</div>
+        <div class="card">
+          <div class="card-title">Deduplication Window</div>
+          <div class="card-val cyan" id="policy-dedup">—</div>
+          <div class="card-sub" id="policy-dedup-sub">Alert dedup active</div>
         </div>
       </div>
 
       <div class="content-grid">
         <div class="card">
-          <div class="card-title" style="margin-bottom: 10px;">💻 Live Execution Terminal</div>
-          <div id="demo-terminal" class="terminal-box">Ready to execute authorized PortScan test.</div>
+          <div class="card-title" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+            <span>⚙️ Active Inference Engine</span>
+            <span id="engine-live-badge" style="font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: var(--accent-emerald); font-weight: 700;">🟢 ENGINE ONLINE</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; padding: 9px 12px; background: rgba(255,255,255,0.03); border-radius: 6px; font-size: 13px;">
+              <span style="color: var(--text-muted);">Active Model</span>
+              <span id="eng-model-name-2" style="font-weight: 700; color: var(--accent-cyan);">—</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 9px 12px; background: rgba(255,255,255,0.03); border-radius: 6px; font-size: 13px;">
+              <span style="color: var(--text-muted);">Flow Features (CICIDS2017)</span>
+              <span id="eng-feature-count-2" style="font-weight: 700; color: #fff;">—</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 9px 12px; background: rgba(255,255,255,0.03); border-radius: 6px; font-size: 13px;">
+              <span style="color: var(--text-muted);">Live Avg Inference Latency</span>
+              <span id="eng-lat-2" style="font-weight: 700; color: #facc15;">—</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 9px 12px; background: rgba(255,255,255,0.03); border-radius: 6px; font-size: 13px;">
+              <span style="color: var(--text-muted);">Telemetry Source</span>
+              <span id="eng-src-2" style="font-weight: 700; color: var(--accent-purple);">LIVE WIRE / FLOW STREAM</span>
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Registered Models</div>
+            <div id="eng-models-chips" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+          </div>
         </div>
+
         <div class="card">
-          <div class="card-title" style="margin-bottom: 12px;">📊 Real Pipeline Verification Results</div>
+          <div class="card-title" style="margin-bottom: 12px;">🛡️ Alert Engine Policy</div>
           <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
-            <div style="display: flex; justify-content: space-between; padding: 8px 10px; background: rgba(255,255,255,0.03); border-radius: 6px;">
-              <span style="color: var(--text-muted);">Flows Generated:</span>
-              <span id="demo-res-flows" style="font-weight: 700; color: #fff;">0</span>
+            <div style="display: flex; justify-content: space-between; padding: 9px 12px; background: rgba(255,255,255,0.03); border-radius: 6px;">
+              <span style="color: var(--text-muted);">Confidence Threshold</span>
+              <span id="policy-conf-2" style="font-weight: 700; color: var(--critical);">—</span>
             </div>
-            <div style="display: flex; justify-content: space-between; padding: 8px 10px; background: rgba(255,255,255,0.03); border-radius: 6px;">
-              <span style="color: var(--text-muted);">Predictions:</span>
-              <span id="demo-res-preds" style="font-weight: 700; color: #fff;">0</span>
+            <div style="display: flex; justify-content: space-between; padding: 9px 12px; background: rgba(255,255,255,0.03); border-radius: 6px;">
+              <span style="color: var(--text-muted);">Dual-Signal PortScan Rule</span>
+              <span id="policy-dual" style="font-weight: 700; color: var(--accent-cyan);">ML + SYN-BURST HEURISTIC</span>
             </div>
-            <div style="display: flex; justify-content: space-between; padding: 8px 10px; background: rgba(255,255,255,0.03); border-radius: 6px;">
-              <span style="color: var(--text-muted);">PortScan Detections:</span>
-              <span id="demo-res-portscan" style="font-weight: 700; color: #facc15;">0</span>
+            <div style="display: flex; justify-content: space-between; padding: 9px 12px; background: rgba(255,255,255,0.03); border-radius: 6px;">
+              <span style="color: var(--text-muted);">Deduplication</span>
+              <span id="policy-dedup-2" style="font-weight: 700; color: var(--accent-emerald);">—</span>
             </div>
-            <div style="display: flex; justify-content: space-between; padding: 8px 10px; background: rgba(255,255,255,0.03); border-radius: 6px;">
-              <span style="color: var(--text-muted);">Alerts Persisted:</span>
-              <span id="demo-res-alerts" style="font-weight: 700; color: var(--critical);">0</span>
+            <div style="display: flex; justify-content: space-between; padding: 9px 12px; background: rgba(255,255,255,0.03); border-radius: 6px;">
+              <span style="color: var(--text-muted);">Severity Map Entries</span>
+              <span id="policy-sev" style="font-weight: 700; color: #fff;">—</span>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 8: GENUINE CICIDS2017 ATTACK DEMOS (One-Click Dashboard) -->
-    <div id="tab-genuine-dos-hulk-demo" class="tab-content">
-      <div class="lab-badge">
-        ✅ REAL MACHINE LEARNING DEMONSTRATION — Select any verified CICIDS2017 attack class to cycle genuine flows through the production inference pipeline.
-      </div>
-
-      <div class="metrics-grid" style="margin-bottom: 20px;">
-        <div class="card">
-          <div class="card-title">Demonstration Status</div>
-          <div class="card-val purple" id="genuine-demo-status">READY</div>
-          <div class="card-sub">Select attack &amp; run inference</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Last CSV Row Index</div>
-          <div class="card-val cyan" id="genuine-demo-row-index">—</div>
-          <div class="card-sub" id="genuine-demo-csv-sub">Rotates across 5 verified rows</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Ground Truth Label</div>
-          <div class="card-val emerald" id="genuine-demo-ground-truth">—</div>
-          <div class="card-sub">From CICIDS2017 CSV</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Predicted Label</div>
-          <div class="card-val cyan" id="genuine-demo-prediction">—</div>
-          <div class="card-sub">From Active ML Model</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Confidence</div>
-          <div class="card-val" style="color: #facc15;" id="genuine-demo-confidence">—</div>
-          <div class="card-sub">No hardcoding (real inference)</div>
-        </div>
-        <div class="card">
-          <div class="card-title">Alert Generated</div>
-          <div class="card-val" id="genuine-demo-alert-status">—</div>
-          <div class="card-sub">Threshold: 0.80</div>
-        </div>
-      </div>
-
-      <div class="control-panel" style="margin-bottom: 16px;">
-        <div class="control-row" style="align-items: center; gap: 14px; flex-wrap: wrap;">
-          <div style="display: flex; align-items: center; gap: 10px; min-width: 280px; flex: 1;">
-            <label for="genuine-attack-select" style="font-size: 12px; color: var(--text-muted); font-weight: 700; white-space: nowrap;">ATTACK CLASS:</label>
-            <select id="genuine-attack-select" class="select-input" style="flex: 1; padding: 12px 14px; font-size: 13px; font-weight: 600;" onchange="updateGenuineDemoButtonLabel()">
-              <option value="DDoS">DDoS — Volumetric Flood (CRITICAL)</option>
-              <option value="DoS Hulk">DoS Hulk — HTTP Flood (HIGH)</option>
-              <option value="Heartbleed">Heartbleed — TLS Buffer Over-Read (CRITICAL)</option>
-              <option value="DoS GoldenEye">DoS GoldenEye — HTTP Keep-Alive Flood (HIGH)</option>
-              <option value="DoS slowloris">DoS slowloris — Slow Header Exhaustion (HIGH)</option>
-              <option value="DoS Slowhttptest">DoS Slowhttptest — Slow HTTP Read/Post (HIGH)</option>
-              <option value="SSH-Patator">SSH-Patator — SSH Brute Force (MEDIUM)</option>
-              <option value="Bot">Bot — C2 Botnet Traffic (MEDIUM)</option>
-            </select>
-          </div>
-          <button id="btn-genuine-dos-hulk-demo" class="btn btn-emerald" onclick="runGenuineDoSHulkDemo()" style="flex: 1.2; padding: 14px 18px; font-size: 14px; font-weight: 700;">
-            ▶ RUN GENUINE DDOS DEMO
-          </button>
-          <button class="btn btn-secondary" onclick="resetGenuineDoSHulkDemo()" style="padding: 14px 18px;">🔄 Reset</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title" style="margin-bottom: 12px;">📊 Detailed Inference Results</div>
-        <div id="genuine-demo-results" style="font-size: 13px; color: var(--text-muted); padding: 16px; background: rgba(0,0,0,0.2); border-radius: 8px; border-left: 3px solid var(--accent-cyan);">
-          <div style="text-align: center; padding: 24px; color: var(--text-muted);">
-            Select an attack class and press the button above to run a genuine CICIDS2017 sample through the production inference pipeline.
+            <div style="display: flex; justify-content: space-between; padding: 9px 12px; background: rgba(255,255,255,0.03); border-radius: 6px;">
+              <span style="color: var(--text-muted);">FP-Suppressed Patterns</span>
+              <span id="policy-fp" style="font-weight: 700; color: #fff;">—</span>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title" style="margin-bottom: 12px;">ℹ️ How This Works</div>
-        <div style="font-size: 12px; color: #cbd5e1; line-height: 1.7;">
-          <div style="display: flex; gap: 12px; margin-bottom: 12px;">
-            <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">1.</div>
-            <div><strong>Load Genuine CSV Row:</strong> Selects from 5 verified CICIDS2017 rows for the chosen attack class, rotating on each click to avoid AlertEngine deduplication.</div>
-          </div>
-          <div style="display: flex; gap: 12px; margin-bottom: 12px;">
-            <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">2.</div>
-            <div><strong>Extract Features:</strong> Extracts 77 CICIDS2017 statistical features (Total Fwd Packets, Flow Duration, etc.) from the CSV row.</div>
-          </div>
-          <div style="display: flex; gap: 12px; margin-bottom: 12px;">
-            <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">3.</div>
-            <div><strong>Schema Normalize:</strong> Maps CSV feature names to canonical schema using the existing production feature normalizer, validates 77/77 features, checks for NaN/Inf.</div>
-          </div>
-          <div style="display: flex; gap: 12px; margin-bottom: 12px;">
-            <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">4.</div>
-            <div><strong>ML Inference:</strong> Sends normalized feature vector to the active ML model (NO hardcoding, real ML prediction).</div>
-          </div>
-          <div style="display: flex; gap: 12px; margin-bottom: 12px;">
-            <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">5.</div>
-            <div><strong>AlertEngine:</strong> Checks severity &amp; confidence ≥ 0.80, generates alert with TreeSHAP forensic explanation if triggered.</div>
-          </div>
-          <div style="display: flex; gap: 12px;">
-            <div style="color: var(--accent-cyan); font-weight: 700; min-width: 20px;">6.</div>
-            <div><strong>Persist to DB:</strong> Saves prediction and alert to nids.db, visible on dashboard in real-time via WebSocket.</div>
-          </div>
+        <div class="card-title" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <span>📊 Live Class Distribution & Model Health</span>
+          <span style="font-size: 11px; color: var(--text-muted);">Current session · nids.db</span>
+        </div>
+        <div id="class-dist-container" style="display: flex; flex-direction: column; gap: 10px; padding: 6px 2px;">
+          <div style="text-align: center; color: var(--text-muted); padding: 24px; font-size: 13px;">No classifications recorded in the current session.</div>
         </div>
       </div>
     </div>
@@ -1082,6 +1014,26 @@ DASHBOARD_HTML = """
     </div>
   </div>
 
+  <!-- Containment Confirmation Modal -->
+  <div id="containment-modal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; color: #fb923c;" id="contain-title">🚫 Confirm Containment Action</h3>
+        <button class="modal-close-btn" onclick="closeContainmentModal()">✕</button>
+      </div>
+      <div style="font-size: 13px; color: var(--text); line-height: 1.6; margin-bottom: 14px;">
+        <div id="contain-message" style="padding: 12px; background: rgba(249,115,22,0.08); border: 1px solid rgba(249,115,22,0.3); border-radius: 8px;"></div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 10px;">
+          Human-in-the-loop containment: the incident status is updated in nids.db and the IP is marked as contained in the dashboard.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-modal-cancel" onclick="closeContainmentModal()">Cancel</button>
+        <button class="btn btn-modal-confirm" id="contain-confirm-btn" onclick="submitContainment()">Confirm Containment</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Reset Confirmation Modal -->
   <div id="reset-modal" class="modal-backdrop">
     <div class="modal-dialog">
@@ -1117,7 +1069,7 @@ DASHBOARD_HTML = """
       if (tabId === 'tab-timeline') fetchTimeline();
       if (tabId === 'tab-attackers') fetchTopAttackers();
       if (tabId === 'tab-incidents') fetchIncidents();
-      if (tabId === 'tab-replay') fetchReplayHistory();
+      if (tabId === 'tab-engine') fetchEngineTelemetry();
     }
 
     function initWebSocket() {
@@ -1133,11 +1085,15 @@ DASHBOARD_HTML = """
           try {
             const msg = JSON.parse(event.data);
             if (msg.type === 'alert') {
-              showToast(`🚨 ${msg.data.severity} Alert: ${msg.data.attack_type}`);
+              const ad = msg.data;
+              showAlertToast(ad);
+              // Background-preload SHAP without switching tabs
+              if (ad.alert_id) preloadShap(ad.alert_id);
               fetchAlerts();
               fetchStats();
-              if (activeTabId === 'tab-timeline') fetchTimeline();
-              if (activeTabId === 'tab-attackers') fetchTopAttackers();
+              fetchTimeline();
+              fetchTopAttackers();
+              fetchIncidents();
             } else if (msg.type === 'flow') {
               fetchFlows();
             }
@@ -1267,7 +1223,7 @@ DASHBOARD_HTML = """
         const flows = await res.json();
         const tbody = document.getElementById('flows-body');
         if (!flows || flows.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No network flows captured yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--text-muted);">No network flows captured yet.</td></tr>';
           return;
         }
         let html = '';
@@ -1301,7 +1257,7 @@ DASHBOARD_HTML = """
         const alerts = await res.json();
         const tbody = document.getElementById('alerts-body');
         if (!alerts || alerts.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No alerts recorded. Network clean.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">No alerts recorded. Network clean.</td></tr>';
           return;
         }
         let html = '';
@@ -1324,7 +1280,7 @@ DASHBOARD_HTML = """
             methodTag = `<span style="font-size: 10px; padding: 2px 5px; border-radius: 4px; background: rgba(0, 240, 255, 0.15); color: var(--accent-cyan); margin-left: 4px;">SYN Heuristic</span>`;
           }
           html += `
-            <tr onclick="inspectAlert('${a.alert_id}')" style="cursor: pointer;" title="Click row or Deep Explain to inspect SHAP explanation">
+            <tr onclick="openExplainForAlert('${a.alert_id}')" style="cursor: pointer;" title="Click row to open real-time TreeSHAP explainability">
               <td><span style="font-weight: 700; color: #fff;">${a.alert_id}</span></td>
               <td><span class="badge ${a.severity}">${a.severity}</span></td>
               <td>
@@ -1333,8 +1289,9 @@ DASHBOARD_HTML = """
                   ${methodTag}
                 </div>
               </td>
+              <td><span class="badge src-${a.source === 'live_wire' ? 'live' : 'flow'}">${a.source === 'live_wire' ? 'LIVE WIRE' : 'FLOW STREAM'}</span></td>
               <td><div style="font-weight: 700; color: var(--accent-cyan);">${(a.confidence * 100).toFixed(1)}%</div></td>
-              <td>${a.src_ip}</td>
+              <td>${containedIps.has(a.src_ip) ? '<span title="IP contained" style="margin-right:4px;">🚫</span>' : ''}${a.src_ip}</td>
               <td>${a.dst_ip}:${a.dst_port || 0}</td>
               <td><span class="badge ${st}">${st}</span></td>
               <td onclick="event.stopPropagation()">${triageHtml}</td>
@@ -1407,7 +1364,7 @@ DASHBOARD_HTML = """
               </div>
               <div style="display: flex; flex-direction: column; gap: 6px;">
                 <button class="btn btn-secondary" style="font-size: 11px;" onclick="inspectAlert('${ev.alert_id}')">Inspect</button>
-                <button class="btn btn-secondary" style="font-size: 11px; color: var(--accent-cyan); border-color: rgba(0,240,255,0.4); text-align: center; cursor: pointer;" onclick="inspectAlert('${ev.alert_id}')">🔍 Deep Explain</button>
+                <button class="btn btn-secondary" style="font-size: 11px; color: var(--accent-cyan); border-color: rgba(0,240,255,0.4); text-align: center; cursor: pointer;" onclick="openExplainForAlert('${ev.alert_id}')">🔍 Deep Explain</button>
               </div>
             </div>
           `;
@@ -1457,9 +1414,10 @@ DASHBOARD_HTML = """
         const res = await fetch(url);
         if (!res.ok) return;
         const incs = await res.json();
+        updateContainedIps(incs);
         const tbody = document.getElementById('incidents-body');
         if (!incs || incs.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--text-muted);">No incident tickets recorded.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; color: var(--text-muted);">No incident tickets recorded.</td></tr>';
           return;
         }
         let html = '';
@@ -1471,10 +1429,19 @@ DASHBOARD_HTML = """
               <td>${inc.title}</td>
               <td><span class="badge ${inc.severity}">${inc.severity}</span></td>
               <td>${inc.attack_type}</td>
-              <td>${inc.src_ip || '—'}</td>
+              <td>${(inc.status === 'CONTAINED' || inc.contained_ip) ? '🚫 ' : ''}${inc.src_ip || '—'}</td>
               <td><span class="badge" style="background: rgba(0, 240, 255, 0.1); color: var(--accent-cyan);">${inc.alert_count}</span></td>
               <td><span class="badge ${inc.status}">${inc.status}</span></td>
               <td style="font-size: 11px; color: var(--text-muted);">${createdStr}</td>
+              <td>
+                ${(['RESOLVED', 'FALSE_POSITIVE'].includes(inc.status)) ? '<span style="font-size: 11px; color: var(--text-muted);">—</span>' :
+                  (inc.status === 'CONTAINED'
+                    ? '<span class="badge CONTAINED">🚫 IP CONTAINED</span>'
+                    : `<div class="triage-actions">
+                        ${inc.src_ip ? `<button class="triage-btn esc" style="background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.4);" onclick="openContainmentModal('${inc.incident_id}', '${inc.src_ip}', 'block')">🚫 Block IP</button>` : ''}
+                        <button class="triage-btn res" onclick="openContainmentModal('${inc.incident_id}', '${inc.src_ip || ''}', 'resolve')">✓ Resolve</button>
+                      </div>`)}
+              </td>
               <td><button class="btn btn-secondary" style="font-size: 11px;" onclick="viewIncidentDetail('${inc.incident_id}')">Manage</button></td>
             </tr>
           `;
@@ -1707,178 +1674,6 @@ DASHBOARD_HTML = """
       openNewIncidentModal(currentInspectAlert.src_ip || '', currentInspectAlert.attack_type || '');
     }
 
-    async function generateSyntheticPCAP() {
-      showToast("Generating synthetic security incident PCAP...");
-      try {
-        const res = await fetch('/api/replay/generate_synthetic', { method: 'POST' });
-        if (res.ok) {
-          const data = await res.json();
-          document.getElementById('replay-file-path').value = data.pcap_path;
-          showToast("Generated demo_attack_scenario.pcap in scratch/");
-        }
-      } catch (e) {}
-    }
-
-    async function startReplay() {
-      const pcapPath = document.getElementById('replay-file-path').value.trim();
-      if (!pcapPath) {
-        showToast("Please specify a valid PCAP file path");
-        return;
-      }
-      const res = await fetch('/api/replay/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pcap_path: pcapPath })
-      });
-      if (res.ok) {
-        showToast("Offline PCAP replay started");
-        pollReplayStatus();
-      } else {
-        const err = await res.json();
-        showToast(`Replay error: ${err.detail || 'Failed'}`);
-      }
-    }
-
-    async function stopReplay() {
-      const res = await fetch('/api/replay/stop', { method: 'POST' });
-      if (res.ok) {
-        showToast("PCAP replay stopped");
-        fetchStats();
-        fetchReplayHistory();
-      }
-    }
-
-    async function pollReplayStatus() {
-      try {
-        const res = await fetch('/api/replay/status');
-        if (!res.ok) return;
-        const data = await res.json();
-        document.getElementById('replay-status-text').innerText = data.status;
-        document.getElementById('replay-packets').innerText = data.packets_processed || 0;
-        document.getElementById('replay-flows').innerText = data.flows_generated || 0;
-        document.getElementById('replay-alerts').innerText = data.alerts_generated || 0;
-
-        document.getElementById('btn-replay-start').disabled = data.is_replaying;
-        document.getElementById('btn-replay-stop').disabled = !data.is_replaying;
-
-        if (data.is_replaying) {
-          setTimeout(pollReplayStatus, 1000);
-        } else {
-          fetchReplayHistory();
-        }
-      } catch (e) {}
-    }
-
-    async function fetchReplayHistory() {
-      try {
-        const res = await fetch('/api/replay/history');
-        if (!res.ok) return;
-        const history = await res.json();
-        const tbody = document.getElementById('replay-history-body');
-        if (!history || history.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No replay history recorded.</td></tr>';
-          return;
-        }
-        let html = '';
-        history.forEach(h => {
-          const t = h.started_at ? h.started_at.replace('T', ' ').split('.')[0] : '--';
-          html += `
-            <tr>
-              <td><span style="font-weight: 700; color: #fff;">${h.replay_id}</span></td>
-              <td>${h.filename}</td>
-              <td><span class="badge ${h.status === 'COMPLETED' ? 'RESOLVED' : 'HIGH'}">${h.status}</span></td>
-              <td>${h.packets_processed}</td>
-              <td>${h.flows_generated}</td>
-              <td>${h.alerts_generated}</td>
-              <td>${h.duration_seconds}s</td>
-              <td style="font-size: 11px; color: var(--text-muted);">${t}</td>
-            </tr>
-          `;
-        });
-        tbody.innerHTML = html;
-      } catch (e) {}
-    }
-
-    function validateDemoTargetUI() {
-      const target = document.getElementById('demo-target-ip').value.trim().toLowerCase();
-      const msgEl = document.getElementById('demo-validation-msg');
-      if (target === '127.0.0.1' || target === 'localhost') {
-        msgEl.innerText = '✓ Authorized Localhost Target';
-        msgEl.style.color = '#34d399';
-      } else if (target.startsWith('192.168.') || target.startsWith('10.') || target.startsWith('172.16.')) {
-        msgEl.innerText = '✓ Authorized RFC1918 Lab Subnet';
-        msgEl.style.color = '#34d399';
-      } else {
-        msgEl.innerText = '✗ Target must be 127.0.0.1 or Private RFC1918 Lab IP';
-        msgEl.style.color = '#ef4444';
-      }
-    }
-
-    async function startNmapDemo() {
-      const target = document.getElementById('demo-target-ip').value.trim();
-      const ports = document.getElementById('demo-ports').value.trim();
-      const scanType = document.getElementById('demo-scan-type').value;
-
-      const terminal = document.getElementById('demo-terminal');
-      terminal.innerText = `>>> Launching Authorized Nmap Lab Demo on ${target} (${scanType.toUpperCase()} scan)...\\n`;
-
-      const btn = document.getElementById('btn-start-demo');
-      btn.disabled = true;
-      btn.innerText = 'Scanning...';
-
-      try {
-        const res = await fetch('/api/demo/nmap/start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ target: target, ports: ports, scan_type: scanType })
-        });
-        if (res.ok) {
-          showToast("Authorized PortScan demo started");
-          pollDemoStatus();
-        } else {
-          const err = await res.json();
-          terminal.innerText += `\\n[ERROR] ${err.detail || 'Scan request rejected.'}\\n`;
-          btn.disabled = false;
-          btn.innerText = '⚡ Run Controlled PortScan';
-        }
-      } catch (e) {
-        btn.disabled = false;
-        btn.innerText = '⚡ Run Controlled PortScan';
-      }
-    }
-
-    async function pollDemoStatus() {
-      try {
-        const res = await fetch('/api/demo/nmap/status');
-        if (!res.ok) return;
-        const data = await res.json();
-        const terminal = document.getElementById('demo-terminal');
-
-        if (data.logs && data.logs.length > 0) {
-          terminal.innerText = data.logs.join('\\n');
-          terminal.scrollTop = terminal.scrollHeight;
-        }
-
-        if (data.verification) {
-          document.getElementById('demo-res-flows').innerText = data.verification.flows_generated || 0;
-          document.getElementById('demo-res-preds').innerText = data.verification.predictions_generated || 0;
-          document.getElementById('demo-res-portscan').innerText = data.verification.portscan_predictions || 0;
-          document.getElementById('demo-res-alerts').innerText = data.verification.alerts_persisted || 0;
-        }
-
-        if (data.is_running) {
-          setTimeout(pollDemoStatus, 1000);
-        } else {
-          const btn = document.getElementById('btn-start-demo');
-          btn.disabled = false;
-          btn.innerText = '⚡ Run Controlled PortScan';
-          fetchStats();
-          fetchAlerts();
-          fetchFlows();
-        }
-      } catch (e) {}
-    }
-
     async function checkCapabilities() {
       try {
         const res = await fetch('/api/capture/capabilities');
@@ -2039,6 +1834,414 @@ DASHBOARD_HTML = """
       fetchModels();
     }
 
+    // ─── SOUND TOGGLE ──────────────────────────────────────────────────────
+    let soundEnabled = true;
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-label').innerText = soundEnabled ? 'ON' : 'OFF';
+      document.getElementById('sound-icon').innerText = soundEnabled ? '🔔' : '🔇';
+      document.getElementById('btn-sound-toggle').style.opacity = soundEnabled ? '1' : '0.55';
+    }
+
+    function playSocPing() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const t = ctx.currentTime;
+        const o1 = ctx.createOscillator(); const g1 = ctx.createGain();
+        o1.type = 'sine'; o1.frequency.setValueAtTime(880, t);
+        o1.frequency.exponentialRampToValueAtTime(1100, t + 0.08);
+        g1.gain.setValueAtTime(0.18, t); g1.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        o1.connect(g1); g1.connect(ctx.destination);
+        o1.start(t); o1.stop(t + 0.35);
+        const o2 = ctx.createOscillator(); const g2 = ctx.createGain();
+        o2.type = 'sine'; o2.frequency.setValueAtTime(1320, t + 0.1);
+        o2.frequency.exponentialRampToValueAtTime(1760, t + 0.22);
+        g2.gain.setValueAtTime(0.12, t + 0.1); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+        o2.connect(g2); g2.connect(ctx.destination);
+        o2.start(t + 0.1); o2.stop(t + 0.5);
+      } catch (e) {}
+    }
+
+    // ─── BACKGROUND SHAP PRELOAD ────────────────────────────────────────────
+    async function preloadShap(alertId) {
+      try {
+        const res = await fetch(`/api/alerts/${alertId}/deep-explanation`);
+        if (!res.ok) return;
+        const deep = await res.json();
+        const data = {
+          alert_id: deep.alert?.alert_id || alertId,
+          attack_type: deep.alert?.attack_type || 'Attack',
+          severity: deep.alert?.severity || 'HIGH',
+          confidence: deep.alert?.confidence || 0,
+          detection_method: deep.alert?.detection_method || 'MACHINE_LEARNING',
+          src_ip: deep.alert?.src_ip || '—',
+          dst_ip: deep.alert?.dst_ip || '—',
+          dst_port: deep.alert?.dst_port || 0,
+          features: deep.shap?.top_features || [],
+          explanation: deep.comparison?.why_alert_generated || deep.alert?.explanation || '',
+          source: deep.alert?.source || 'flow_stream'
+        };
+        // Silently update the explain tab content without switching to it
+        if (data.explanation) {
+          document.getElementById('latest-explanation-box').style.display = 'block';
+          document.getElementById('latest-explanation-text').innerText = data.explanation;
+        }
+        if (data.features && data.features.length > 0) renderShapBars(data.features, 'shap-container');
+
+        const target = document.getElementById('explain-detail-target');
+        target.style.textAlign = 'left';
+        target.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <span class="badge ${data.severity}">${data.severity}</span>
+              <span style="font-weight: 800; font-size: 16px; color: #fff;">${data.attack_type}</span>
+              <span style="color: var(--accent-cyan); font-weight: 700; font-size: 15px;">${((data.confidence || 0) * 100).toFixed(1)}%</span>
+              <span class="badge src-${data.source === 'live_wire' ? 'live' : 'flow'}">${data.source === 'live_wire' ? 'LIVE WIRE' : 'FLOW STREAM'}</span>
+            </div>
+            <a href="/explainability/${data.alert_id}" target="_blank" class="btn btn-cyan" style="text-decoration: none; font-size: 11px; padding: 6px 12px;">🔍 Full Forensic Page ↗</a>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; margin-bottom: 12px; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 6px;">
+            <div><span style="color: var(--text-muted);">Alert ID:</span> <strong style="color: #fff;">${data.alert_id}</strong></div>
+            <div><span style="color: var(--text-muted);">Method:</span> <strong style="color: var(--accent-cyan);">${data.detection_method}</strong></div>
+            <div><span style="color: var(--text-muted);">Source:</span> <strong style="color: #fff;">${data.src_ip || '—'}</strong></div>
+            <div><span style="color: var(--text-muted);">Destination:</span> <strong style="color: #fff;">${data.dst_ip || '—'}:${data.dst_port || 0}</strong></div>
+          </div>
+          ${data.explanation ? `<div class="explanation-box" style="margin-bottom: 12px;"><div class="label">🧠 AI Detection Rationale</div><div style="font-size: 12.5px; line-height: 1.5;">${data.explanation}</div></div>` : ''}
+          <div style="font-weight: 700; font-size: 13px; color: #fff; margin-bottom: 8px; display: flex; justify-content: space-between;">
+            <span>Key SHAP Feature Salience</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">TreeSHAP Additive Attributions</span>
+          </div>
+          <div id="explain-shap-bars"></div>
+          <div style="margin-top: 14px; background: rgba(0,0,0,0.35); border-radius: 8px; padding: 14px; border: 1px solid var(--card-border); text-align: center;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-weight: 700; font-size: 13px; color: #fff;">🌊 Live Incident SHAP Waterfall Graph</span>
+            </div>
+            <img src="/api/alerts/${data.alert_id}/waterfall.png" alt="Waterfall Graph" style="max-width: 620px; width: 100%; border-radius: 6px; background: #ffffff; padding: 4px;">
+          </div>
+        `;
+        renderShapBars(data.features, 'explain-shap-bars');
+        window._lastPreloadedAlertId = alertId;
+      } catch (e) {}
+    }
+
+    // ─── RICH 10-SECOND ALERT TOAST ────────────────────────────────────────
+    const TOAST_DURATION = 10000;
+    const MAX_TOASTS = 3;
+    const _activeToasts = [];
+
+    function showAlertToast(alertData) {
+      playSocPing();
+      const stack = document.getElementById('alert-toast-stack');
+      if (!stack) return;
+
+      // Cap at MAX_TOASTS: drop oldest
+      while (_activeToasts.length >= MAX_TOASTS) {
+        const oldest = _activeToasts.shift();
+        if (oldest && oldest.el && oldest.el.parentNode) oldest.el.remove();
+        if (oldest && oldest.timerId) clearInterval(oldest.timerId);
+      }
+
+      const sev = alertData.severity || 'MEDIUM';
+      const srcBadge = (alertData.source === 'live_wire') ? 'LIVE WIRE' : 'FLOW STREAM';
+      const srcClass = (alertData.source === 'live_wire') ? 'src-live' : 'src-flow';
+      const conf = alertData.confidence ? (alertData.confidence * 100).toFixed(1) : '—';
+
+      const el = document.createElement('div');
+      el.className = `alert-toast ${sev}`;
+      el.innerHTML = `
+        <div class="at-top">
+          <div class="at-title">
+            <span class="badge ${sev}">${sev}</span>
+            <span>${alertData.attack_type || 'Attack'}</span>
+          </div>
+          <button class="at-dismiss" onclick="dismissToast(this.closest('.alert-toast'))" title="Dismiss">✕</button>
+        </div>
+        <div class="at-meta">
+          <span>Conf: <strong style="color:#fff;">${conf}%</strong></span>
+          <span>Src: <strong style="color:#fff;">${alertData.src_ip || '—'}</strong></span>
+          <span class="badge ${srcClass}">${srcBadge}</span>
+        </div>
+        <div class="at-hint">Click to inspect SHAP →</div>
+        <div class="at-progress" id="at-prog-${alertData.alert_id || Date.now()}" style="width:100%;"></div>
+      `;
+
+      // Click anywhere on toast body (except dismiss) → open SHAP tab
+      el.addEventListener('click', (e) => {
+        if (e.target.classList.contains('at-dismiss') || e.target.closest('.at-dismiss')) return;
+        if (alertData.alert_id) openExplainForAlert(alertData.alert_id, false);
+        dismissToast(el);
+      });
+
+      stack.appendChild(el);
+      const toastEntry = { el, timerId: null, remaining: TOAST_DURATION, paused: false };
+      _activeToasts.push(toastEntry);
+
+      // Progress bar animation
+      const prog = el.querySelector('.at-progress');
+      let startTs = Date.now();
+      let elapsed = 0;
+
+      function tick() {
+        if (toastEntry.paused) return;
+        elapsed = Date.now() - startTs;
+        const pct = Math.max(0, 100 - (elapsed / TOAST_DURATION) * 100);
+        if (prog) prog.style.width = pct + '%';
+        if (elapsed >= TOAST_DURATION) {
+          clearInterval(toastEntry.timerId);
+          dismissToast(el);
+        }
+      }
+      toastEntry.timerId = setInterval(tick, 80);
+
+      // Pause on hover
+      el.addEventListener('mouseenter', () => {
+        toastEntry.paused = true;
+        toastEntry.remaining = TOAST_DURATION - elapsed;
+      });
+      el.addEventListener('mouseleave', () => {
+        toastEntry.paused = false;
+        startTs = Date.now() - elapsed;
+      });
+    }
+
+    function dismissToast(el) {
+      if (!el || !el.parentNode) return;
+      el.style.transition = 'opacity 0.2s, transform 0.2s';
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(20px)';
+      setTimeout(() => {
+        const idx = _activeToasts.findIndex(t => t.el === el);
+        if (idx !== -1) {
+          clearInterval(_activeToasts[idx].timerId);
+          _activeToasts.splice(idx, 1);
+        }
+        if (el.parentNode) el.remove();
+      }, 220);
+    }
+
+    // ─── EXPORT ALERTS CSV ────────────────────────────
+    async function exportAlertsCSV() {
+      try {
+        const res = await fetch('/api/alerts?limit=500');
+        if (!res.ok) return;
+        const alerts = await res.json();
+        if (!alerts || !alerts.length) { showToast('No alerts to export'); return; }
+        const cols = ['alert_id','timestamp','attack_type','severity','confidence','detection_method','src_ip','dst_ip','dst_port','model_used','status','source'];
+        const header = cols.join(',');
+        const LF = String.fromCharCode(10);
+        const QUOTE = String.fromCharCode(34);
+        const rows = alerts.map(a => cols.map(c => {
+          const v = a[c] != null ? String(a[c]) : '';
+          const needsQuote = v.indexOf(',') >= 0 || v.indexOf(QUOTE) >= 0 || v.indexOf(LF) >= 0;
+          return needsQuote ? QUOTE + v.split(QUOTE).join(QUOTE + QUOTE) + QUOTE : v;
+        }).join(','));
+        const csv = [header].concat(rows).join(LF);
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url; anchor.download = 'aegis_alerts_report.csv'; anchor.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported ' + alerts.length + ' alerts');
+      } catch (e) { showToast('Export failed: ' + e.message); }
+    }
+
+    // ─── EXPLAINABILITY: row-click / ws auto-populate ─────────────────────
+    async function openExplainForAlert(alertId, auto) {
+      try {
+        let data;
+        let res = await fetch(`/api/alerts/${alertId}/deep-explanation`);
+        if (res.ok) {
+          const deep = await res.json();
+          data = {
+            alert_id: deep.alert?.alert_id || alertId,
+            attack_type: deep.alert?.attack_type || 'Attack',
+            severity: deep.alert?.severity || 'HIGH',
+            confidence: deep.alert?.confidence || 0.95,
+            detection_method: deep.alert?.detection_method || 'MACHINE_LEARNING',
+            src_ip: deep.alert?.src_ip || '—',
+            dst_ip: deep.alert?.dst_ip || '—',
+            dst_port: deep.alert?.dst_port || 0,
+            features: deep.shap?.top_features || [],
+            explanation: deep.comparison?.why_alert_generated || deep.alert?.explanation || '',
+            source: deep.alert?.source || 'flow_stream'
+          };
+        } else {
+          res = await fetch(`/api/alerts/${alertId}/explanation`);
+          if (!res.ok) return;
+          data = await res.json();
+          data.alert_id = data.alert_id || alertId;
+          data.features = data.features || data.shap_top_features || [];
+          data.source = data.source || 'flow_stream';
+        }
+
+        if (data.explanation) {
+          document.getElementById('latest-explanation-box').style.display = 'block';
+          document.getElementById('latest-explanation-text').innerText = data.explanation;
+        }
+        if (data.features && data.features.length > 0) renderShapBars(data.features, 'shap-container');
+
+        const target = document.getElementById('explain-detail-target');
+        target.style.textAlign = 'left';
+        target.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <span class="badge ${data.severity}">${data.severity}</span>
+              <span style="font-weight: 800; font-size: 16px; color: #fff;">${data.attack_type}</span>
+              <span style="color: var(--accent-cyan); font-weight: 700; font-size: 15px;">${((data.confidence || 0) * 100).toFixed(1)}%</span>
+              <span class="badge src-${data.source === 'live_wire' ? 'live' : 'flow'}">${data.source === 'live_wire' ? 'LIVE WIRE' : 'FLOW STREAM'}</span>
+            </div>
+            <a href="/explainability/${data.alert_id}" target="_blank" class="btn btn-cyan" style="text-decoration: none; font-size: 11px; padding: 6px 12px;">🔍 Full Forensic Page ↗</a>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; margin-bottom: 12px; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 6px;">
+            <div><span style="color: var(--text-muted);">Alert ID:</span> <strong style="color: #fff;">${data.alert_id}</strong></div>
+            <div><span style="color: var(--text-muted);">Method:</span> <strong style="color: var(--accent-cyan);">${data.detection_method}</strong></div>
+            <div><span style="color: var(--text-muted);">Source:</span> <strong style="color: #fff;">${data.src_ip || '—'}</strong></div>
+            <div><span style="color: var(--text-muted);">Destination:</span> <strong style="color: #fff;">${data.dst_ip || '—'}:${data.dst_port || 0}</strong></div>
+          </div>
+          ${data.explanation ? `<div class="explanation-box" style="margin-bottom: 12px;"><div class="label">🧠 AI Detection Rationale</div><div style="font-size: 12.5px; line-height: 1.5;">${data.explanation}</div></div>` : ''}
+          <div style="font-weight: 700; font-size: 13px; color: #fff; margin-bottom: 8px; display: flex; justify-content: space-between;">
+            <span>Key SHAP Feature Salience</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">TreeSHAP Additive Attributions</span>
+          </div>
+          <div id="explain-shap-bars"></div>
+          <div style="margin-top: 14px; background: rgba(0,0,0,0.35); border-radius: 8px; padding: 14px; border: 1px solid var(--card-border); text-align: center;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-weight: 700; font-size: 13px; color: #fff;">🌊 Live Incident SHAP Waterfall Graph</span>
+              <span style="font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono';">Base E[f(x)] &rarr; Score f(x)</span>
+            </div>
+            <img src="/api/alerts/${data.alert_id}/waterfall.png" alt="Live Waterfall Graph" style="max-width: 620px; width: 100%; border-radius: 6px; background: #ffffff; padding: 4px; border: 1px solid rgba(255,255,255,0.1);">
+          </div>
+        `;
+        renderShapBars(data.features, 'explain-shap-bars');
+        // Only switch tab when not called from background auto-preload
+        if (!auto) switchTab('tab-explain', document.querySelectorAll('.tab-btn')[4]);
+      } catch (e) { console.error('openExplainForAlert error', e); }
+    }
+
+    // ─── INCIDENT CONTAINMENT (human-in-the-loop) ──────────────────────────
+    let containedIps = new Set();
+    let currentContainment = null;
+
+    function updateContainedIps(incs) {
+      containedIps = new Set(
+        (incs || [])
+          .filter(i => (i.status === 'CONTAINED') || i.contained_ip)
+          .map(i => i.contained_ip || i.src_ip)
+          .filter(Boolean)
+      );
+    }
+
+    function openContainmentModal(incidentId, srcIp, action) {
+      currentContainment = { incidentId, srcIp, action };
+      const title = document.getElementById('contain-title');
+      const msg = document.getElementById('contain-message');
+      const btn = document.getElementById('contain-confirm-btn');
+      if (action === 'block') {
+        title.innerText = '🚫 Confirm IP Containment';
+        msg.innerHTML = `Block and contain attacker IP <strong style="color:#fb923c;">${srcIp}</strong> for incident <strong>${incidentId}</strong>?<br>The incident status is set to <strong>CONTAINED</strong> in nids.db and the IP is marked as contained across the dashboard.`;
+        btn.innerText = '🚫 Block IP';
+      } else {
+        title.innerText = '✓ Confirm Incident Resolution';
+        msg.innerHTML = `Mark incident <strong>${incidentId}</strong> as <strong>RESOLVED</strong> in nids.db?${srcIp ? `<br>Source IP: <strong style="color:#fb923c;">${srcIp}</strong>` : ''}`;
+        btn.innerText = '✓ Resolve';
+      }
+      document.getElementById('containment-modal').style.display = 'flex';
+    }
+
+    function closeContainmentModal() {
+      document.getElementById('containment-modal').style.display = 'none';
+      currentContainment = null;
+    }
+
+    async function submitContainment() {
+      if (!currentContainment) return;
+      const { incidentId, srcIp, action } = currentContainment;
+      const payload = { status: action === 'block' ? 'CONTAINED' : 'RESOLVED', author: 'SOC Analyst' };
+      if (action === 'block' && srcIp) {
+        payload.contained_ip = srcIp;
+        payload.notes = `Containment action: attacker IP ${srcIp} blocked by SOC analyst (human-in-the-loop).`;
+      } else {
+        payload.notes = 'Incident resolved by SOC analyst via containment console.';
+      }
+      try {
+        const res = await fetch(`/api/incidents/${incidentId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          showToast(action === 'block' ? `IP ${srcIp} contained for ${incidentId}` : `Incident ${incidentId} resolved`);
+          closeContainmentModal();
+          fetchIncidents();
+          fetchStats();
+        } else {
+          showToast('Containment action failed');
+        }
+      } catch (e) { showToast('Containment action failed'); }
+    }
+
+    // ─── MODEL & ENGINE TELEMETRY ─────────────────────────────────────────
+    async function fetchEngineTelemetry() {
+      try {
+        const res = await fetch('/api/engine/telemetry');
+        if (!res.ok) return;
+        const d = await res.json();
+
+        document.getElementById('eng-model-name').innerText = d.active_model || '—';
+        document.getElementById('eng-model-name-2').innerText = d.active_model || '—';
+        document.getElementById('eng-model-count').innerText = d.model_count || 0;
+        document.getElementById('eng-feature-count').innerText = d.feature_count || 0;
+        document.getElementById('eng-feature-count-2').innerText = d.feature_count || 0;
+        document.getElementById('eng-mode').innerText = (d.capture_mode || 'REPLAY / INGEST').toUpperCase();
+        document.getElementById('eng-lat').innerText = d.avg_inference_latency_ms != null ? `${d.avg_inference_latency_ms} ms` : '—';
+        document.getElementById('eng-lat-2').innerText = d.avg_inference_latency_ms != null ? `${d.avg_inference_latency_ms} ms` : '—';
+        document.getElementById('eng-lat-total').innerText = d.avg_total_latency_ms != null ? `${d.avg_total_latency_ms} ms` : '—';
+        document.getElementById('eng-lat-p95').innerText = d.p95_total_latency_ms != null ? `${d.p95_total_latency_ms} ms` : '—';
+
+        const conf = d.alert_policy || {};
+        const confPct = Math.round((conf.min_confidence || 0) * 100) + '%';
+        document.getElementById('policy-conf').innerText = confPct;
+        document.getElementById('policy-conf-2').innerText = confPct;
+        document.getElementById('policy-dedup').innerText = `${conf.dedup_window_seconds}s`;
+        document.getElementById('policy-dedup-2').innerText = conf.dedup_active ? `ACTIVE · ${conf.dedup_window_seconds}s WINDOW` : 'INACTIVE';
+        document.getElementById('policy-dedup-sub').innerText = conf.dedup_active ? 'Alert deduplication active' : 'Deduplication disabled';
+        document.getElementById('policy-dual').innerText = conf.dual_signal_portscan ? 'ML + SYN-BURST HEURISTIC' : 'ML ONLY';
+        document.getElementById('policy-sev').innerText = conf.severity_entries != null ? conf.severity_entries : '—';
+        document.getElementById('policy-fp').innerText = conf.fp_suppressed_patterns != null ? conf.fp_suppressed_patterns : '—';
+
+        const chips = document.getElementById('eng-models-chips');
+        if (chips && d.registered_models) {
+          chips.innerHTML = d.registered_models.map(m =>
+            `<span class="badge" style="background: ${m === d.active_model ? 'rgba(0,240,255,0.15)' : 'rgba(255,255,255,0.06)'}; color: ${m === d.active_model ? 'var(--accent-cyan)' : '#cbd5e1'}; border: 1px solid ${m === d.active_model ? 'rgba(0,240,255,0.4)' : 'rgba(255,255,255,0.12)'}; font-size: 11px; padding: 4px 10px; border-radius: 999px; font-family: 'JetBrains Mono', monospace;">${m === d.active_model ? '● ' : ''}${m}</span>`
+          ).join('');
+        }
+
+        const cont = document.getElementById('class-dist-container');
+        if (cont) {
+          const dist = d.class_distribution || [];
+          const total = dist.reduce((s, x) => s + x.count, 0);
+          if (!dist.length) {
+            cont.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 24px; font-size: 13px;">No classifications recorded in the current session.</div>';
+          } else {
+            cont.innerHTML = dist.map(c => {
+              const isBenign = (c.label || '').toLowerCase() === 'benign';
+              const pct = total ? ((c.count / total) * 100).toFixed(1) : 0;
+              const color = isBenign ? 'var(--accent-emerald)' : '#f87171';
+              return `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="min-width: 170px; font-size: 12px; font-weight: 700; color: ${isBenign ? '#34d399' : '#f87171'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${isBenign ? '✓' : '☠'} ${c.label}</span>
+                  <div class="shap-bar-track" style="flex: 1;">
+                    <div class="shap-bar-fill ${isBenign ? 'neg' : 'pos'}" style="width: ${pct}%;"></div>
+                  </div>
+                  <span style="min-width: 110px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: ${color};">${c.count} · ${pct}%</span>
+                </div>`;
+            }).join('');
+          }
+        }
+      } catch (e) {}
+    }
+
     initWebSocket();
     checkCapabilities();
     fetchInterfaces();
@@ -2050,161 +2253,10 @@ DASHBOARD_HTML = """
     setInterval(fetchStats, 1500);
     setInterval(fetchFlows, 1500);
     setInterval(fetchAlerts, 2000);
+    setInterval(fetchEngineTelemetry, 5000);
+    fetchEngineTelemetry();
+    fetchIncidents();
 
-    // ─── GENUINE CICIDS2017 ATTACK DEMO FUNCTIONS ─────────────────────────────
-
-    function updateGenuineDemoButtonLabel() {
-      const sel = document.getElementById('genuine-attack-select');
-      const btn = document.getElementById('btn-genuine-dos-hulk-demo');
-      if (sel && btn && !btn.disabled) {
-        btn.innerText = `▶ RUN GENUINE ${sel.value.toUpperCase()} DEMO`;
-      }
-    }
-
-    async function runGenuineDoSHulkDemo() {
-      const sel = document.getElementById('genuine-attack-select');
-      const attackType = sel ? sel.value : 'DDoS';
-      const btn = document.getElementById('btn-genuine-dos-hulk-demo');
-      const statusEl = document.getElementById('genuine-demo-status');
-      const resultsEl = document.getElementById('genuine-demo-results');
-      
-      btn.disabled = true;
-      btn.innerText = 'RUNNING...';
-      statusEl.innerText = 'RUNNING...';
-      statusEl.style.color = '#facc15';
-      resultsEl.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--text-muted);">Sending genuine CICIDS2017 ${attackType} sample through production pipeline...</div>`;
-
-      try {
-        const res = await fetch('/api/demo/genuine', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ attack_type: attackType })
-        });
-
-        if (!res.ok) {
-          const errorData = await res.json();
-          resultsEl.innerHTML = `<div style="color: var(--critical); padding: 12px; background: rgba(239,68,68,0.1); border-radius: 6px; border-left: 3px solid var(--critical);">
-            <strong>Error:</strong> ${errorData.detail || errorData.message || 'Unknown error'}
-          </div>`;
-          statusEl.innerText = 'ERROR';
-          statusEl.style.color = 'var(--critical)';
-          return;
-        }
-
-        const data = await res.json();
-
-        if (data.status === 'error') {
-          resultsEl.innerHTML = `<div style="color: var(--critical); padding: 12px; background: rgba(239,68,68,0.1); border-radius: 6px; border-left: 3px solid var(--critical);">
-            <strong>Inference Failed:</strong> ${data.message}
-          </div>`;
-          statusEl.innerText = 'FAILED';
-          statusEl.style.color = 'var(--critical)';
-          return;
-        }
-
-        // Update metric cards
-        document.getElementById('genuine-demo-row-index').innerText = data.csv_row_index || '—';
-        if (data.csv_filename) {
-          document.getElementById('genuine-demo-csv-sub').innerText = data.csv_filename;
-        }
-        document.getElementById('genuine-demo-ground-truth').innerText = data.ground_truth || '—';
-        document.getElementById('genuine-demo-prediction').innerText = data.prediction || '—';
-        document.getElementById('genuine-demo-confidence').innerText = data.confidence_percent || '—';
-        
-        const alertStatus = data.alert_generated ? `YES (${data.alert_severity || 'ALERT'})` : 'NO';
-        document.getElementById('genuine-demo-alert-status').innerText = alertStatus;
-
-        // Detailed results display
-        const isSuccess = data.prediction === data.ground_truth;
-        const resultColor = isSuccess ? 'var(--accent-emerald)' : 'var(--critical)';
-        const resultBg = isSuccess ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)';
-        const resultBorder = isSuccess ? 'var(--accent-emerald)' : 'var(--critical)';
-
-        let resultHtml = `
-          <div style="border-left: 4px solid ${resultBorder}; background: ${resultBg}; padding: 14px; border-radius: 6px; margin-bottom: 12px;">
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
-              <span style="font-size: 20px;">${isSuccess ? '✅' : '❌'}</span>
-              <span style="font-size: 14px; font-weight: 700; color: ${resultColor};">${isSuccess ? data.prediction.toUpperCase() + ' DETECTED' : 'PREDICTION: ' + data.prediction}</span>
-            </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px;">
-              <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 4px;">
-                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">GROUND TRUTH</div>
-                <div style="font-weight: 700; color: #fff;">${data.ground_truth}</div>
-              </div>
-              <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 4px;">
-                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">ML PREDICTION</div>
-                <div style="font-weight: 700; color: var(--accent-cyan);">${data.prediction}</div>
-              </div>
-              <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 4px;">
-                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">CONFIDENCE</div>
-                <div style="font-weight: 700; color: #facc15;">${data.confidence_percent}</div>
-              </div>
-              <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 4px;">
-                <div style="color: var(--text-muted); font-size: 10px; margin-bottom: 2px;">ALERT STATUS</div>
-                <div style="font-weight: 700; color: ${data.alert_generated ? '#ef4444' : '#34d399'};">${alertStatus}</div>
-              </div>
-            </div>
-          </div>
-
-          <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 6px; font-size: 11px; border-left: 2px solid var(--accent-cyan); margin-bottom: 12px;">
-            <div style="color: var(--text-muted); margin-bottom: 6px;"><strong>Inference Details:</strong></div>
-            <div>✓ Source CSV: <strong>${data.csv_filename || 'CICIDS2017'}</strong> (Row <strong>${data.csv_row_index}</strong>)</div>
-            <div>✓ Features Extracted: <strong>${data.features_count}</strong> (77 canonical)</div>
-            <div>✓ Schema Validation: <strong>${data.schema_validated ? 'PASS' : 'FAIL'}</strong></div>
-            <div>✓ NaN/Inf Check: <strong>${data.nan_inf_check}</strong></div>
-            <div>✓ ML Inference: <strong>${data.inference_success ? 'SUCCESS' : 'FAILED'}</strong></div>
-            <div>✓ Model Used: <strong>${data.model}</strong></div>
-            <div>✓ Detection Method: <strong>${data.detection_method}</strong></div>
-            ${data.alert_id ? `
-              <div>✓ Alert ID: <strong>${data.alert_id}</strong></div>
-              <div style="margin-top: 10px; display: flex; gap: 8px;">
-                <a href="/explainability/${data.alert_id}" target="_blank" class="btn btn-cyan" style="text-decoration: none; font-size: 11px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 4px;">
-                  🔍 Open Deep Forensic SHAP Page
-                </a>
-                <button class="btn btn-secondary" style="font-size: 11px; padding: 6px 10px;" onclick="inspectAlert('${data.alert_id}'); switchTab('tab-explain', document.querySelectorAll('.tab-btn')[4]);">
-                  📊 View in Tab 5
-                </button>
-              </div>
-            ` : ''}
-          </div>
-        `;
-
-        resultsEl.innerHTML = resultHtml;
-
-        if (data.alert_id) {
-          inspectAlert(data.alert_id);
-        }
-
-        // Update status
-        statusEl.innerText = isSuccess ? 'DETECTED' : 'COMPLETED';
-        statusEl.style.color = isSuccess ? 'var(--accent-emerald)' : 'var(--text-muted)';
-
-        showToast(`${attackType} Demo: Prediction = ${data.prediction} (${data.confidence_percent})`);
-
-      } catch (e) {
-        resultsEl.innerHTML = `<div style="color: var(--critical); padding: 12px; background: rgba(239,68,68,0.1); border-radius: 6px; border-left: 3px solid var(--critical);">
-          <strong>Request Failed:</strong> ${e.message}
-        </div>`;
-        statusEl.innerText = 'ERROR';
-        statusEl.style.color = 'var(--critical)';
-        showToast('Demo request failed: ' + e.message);
-      } finally {
-        btn.disabled = false;
-        updateGenuineDemoButtonLabel();
-      }
-    }
-
-    function resetGenuineDoSHulkDemo() {
-      document.getElementById('genuine-demo-status').innerText = 'READY';
-      document.getElementById('genuine-demo-status').style.color = 'var(--accent-purple)';
-      document.getElementById('genuine-demo-row-index').innerText = '—';
-      document.getElementById('genuine-demo-csv-sub').innerText = 'Rotates across 5 verified rows';
-      document.getElementById('genuine-demo-ground-truth').innerText = '—';
-      document.getElementById('genuine-demo-prediction').innerText = '—';
-      document.getElementById('genuine-demo-confidence').innerText = '—';
-      document.getElementById('genuine-demo-alert-status').innerText = '—';
-      document.getElementById('genuine-demo-results').innerHTML = `<div style="text-align: center; padding: 24px; color: var(--text-muted);">Select an attack class and press the button above to run a genuine CICIDS2017 sample through the production inference pipeline.</div>`;
-    }
   </script>
 </body>
 </html>

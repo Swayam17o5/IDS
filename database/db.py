@@ -86,6 +86,9 @@ _SQLITE_MIGRATIONS = [
     ("alerts",      "first_seen",             "DATETIME"),
     ("alerts",      "last_seen",              "DATETIME"),
     ("alerts",      "incident_id",            "VARCHAR(50)"),
+    ("flows",       "source",                 "VARCHAR(50) DEFAULT 'flow_stream'"),
+    ("alerts",      "source",                 "VARCHAR(50) DEFAULT 'flow_stream'"),
+    ("incidents",   "contained_ip",           "VARCHAR(50)"),
 ]
 
 

@@ -37,17 +37,23 @@ nids.db
 # Test files
 test_*.py
 test_*.png
-test_*.txt
 
 # Scratch directory
 scratch/
 
 # Analysis and diagnostic files
 *_output.txt
-*_results.json
-*_report.json
 forensics_*.txt
 trace_*.txt
+
+# Temporary files
+*.crdownload
+*.tmp
+Unconfirmed*
+
+# Documentation PDFs (large files)
+*.pdf
+!attack_verification_results.json
 diagnose_*.txt
 
 # Temporary analysis scripts

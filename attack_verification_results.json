@@ -1,0 +1,111 @@
+{
+  "timestamp": "2026-12-06T14:12:30.051419",
+  "total_tests": 8,
+  "passed": 0,
+  "failed": 8,
+  "results": [
+    {
+      "attack": "ddos",
+      "expected_label": "DDoS",
+      "detected_label": null,
+      "confidence": 0.0,
+      "flows_sent": 3,
+      "flows_persisted": 3,
+      "alerts_fired": 3,
+      "db_persisted": true,
+      "alert_fired": true,
+      "detected_correctly": false,
+      "duration": 17.82025456428528,
+      "status": "FAIL"
+    },
+    {
+      "attack": "goldeneye",
+      "expected_label": "DoS GoldenEye",
+      "detected_label": null,
+      "confidence": 0.0,
+      "flows_sent": 3,
+      "flows_persisted": 3,
+      "alerts_fired": 3,
+      "db_persisted": true,
+      "alert_fired": true,
+      "detected_correctly": false,
+      "duration": 20.49262523651123,
+      "status": "FAIL"
+    },
+    {
+      "attack": "hulk",
+      "expected_label": "DoS Hulk",
+      "detected_label": null,
+      "confidence": 0.0,
+      "flows_sent": 3,
+      "flows_persisted": 3,
+      "alerts_fired": 3,
+      "db_persisted": true,
+      "alert_fired": true,
+      "detected_correctly": false,
+      "duration": 20.62197470664978,
+      "status": "FAIL"
+    },
+    {
+      "attack": "slowhttptest",
+      "expected_label": "DoS Slowhttptest",
+      "detected_label": null,
+      "confidence": 0.0,
+      "flows_sent": 3,
+      "flows_persisted": 3,
+      "alerts_fired": 1,
+      "db_persisted": true,
+      "alert_fired": true,
+      "detected_correctly": false,
+      "duration": 20.3416690826416,
+      "status": "FAIL"
+    },
+    {
+      "attack": "slowloris",
+      "expected_label": "DoS slowloris",
+      "detected_label": null,
+      "confidence": 0.0,
+      "flows_sent": 3,
+      "flows_persisted": 3,
+      "alerts_fired": 3,
+      "db_persisted": true,
+      "alert_fired": true,
+      "detected_correctly": false,
+      "duration": 19.767836570739746,
+      "status": "FAIL"
+    },
+    {
+      "attack": "ssh-patator",
+      "expected_label": "SSH-Patator",
+      "detected_label": null,
+      "confidence": 0.0,
+      "flows_sent": 3,
+      "flows_persisted": 3,
+      "alerts_fired": 2,
+      "db_persisted": true,
+      "alert_fired": true,
+      "detected_correctly": false,
+      "duration": 17.383359909057617,
+      "status": "FAIL"
+    },
+    {
+      "attack": "bot",
+      "expected_label": "Bot",
+      "detected_label": null,
+      "confidence": 0.0,
+      "flows_sent": 5,
+      "flows_persisted": 5,
+      "alerts_fired": 2,
+      "db_persisted": true,
+      "alert_fired": true,
+      "detected_correctly": false,
+      "duration": 16.018422842025757,
+      "status": "FAIL"
+    },
+    {
+      "attack": "heartbleed",
+      "expected_label": "Heartbleed",
+      "status": "TIMEOUT"
+    }
+  ]
+}

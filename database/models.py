@@ -56,7 +56,8 @@ class DBFlow(Base):
     duration_seconds = Column(Float,   nullable=True)   # Phase 1 addition
     packet_count     = Column(Integer, nullable=True)   # Phase 1 addition
     byte_count       = Column(Integer, nullable=True)   # Phase 1 addition
-    features_json    = Column(JSON,    nullable=True)   # full 77-feature snapshot
+    source          = Column(String(50), nullable=True, index=True, default="flow_stream")  # live_wire | flow_stream
+    features_json    = Column(JSON,    nullable=True)  # full 77-feature snapshot
 
     __table_args__ = (
         Index("ix_flows_timestamp_src", "timestamp", "src_ip"),
@@ -124,6 +125,7 @@ class DBAlert(Base):
     src_port             = Column(Integer,    nullable=True)           # Phase 1 addition
     dst_port             = Column(Integer,    nullable=True)
     model_used           = Column(String(100), nullable=True)
+    source               = Column(String(50), nullable=True, index=True, default="flow_stream")  # live_wire | flow_stream
     dedup_key            = Column(String(200), nullable=True, index=True)
 
     # Triage workflow
@@ -157,7 +159,7 @@ class DBAlert(Base):
 # incidents (Phase 2)
 # ---------------------------------------------------------------------------
 
-INCIDENT_STATUSES = ("NEW", "ACKNOWLEDGED", "INVESTIGATING", "RESOLVED", "FALSE_POSITIVE")
+INCIDENT_STATUSES = ("NEW", "ACKNOWLEDGED", "INVESTIGATING", "CONTAINED", "RESOLVED", "FALSE_POSITIVE")
 
 class DBIncident(Base):
     __tablename__ = "incidents"
@@ -184,6 +186,7 @@ class DBIncident(Base):
     assigned_analyst   = Column(String(100), nullable=True)
     analyst_notes      = Column(Text, nullable=True)
     resolution_reason  = Column(Text, nullable=True)
+    contained_ip       = Column(String(50), nullable=True, index=True)  # IP blocked via containment action
 
     alerts = relationship("DBAlert", backref="incident", lazy="joined", foreign_keys=[DBAlert.incident_id])
 

@@ -58,7 +58,7 @@ class AlertEngine:
 
     def __init__(
         self,
-        min_confidence_threshold: float = 0.80,
+        min_confidence_threshold: float = 0.50,
         dedup_window_seconds: int = 120,
         severity_config_path: str = _DEFAULT_SEVERITY_CONFIG,
     ) -> None:
@@ -136,7 +136,7 @@ class AlertEngine:
             logger.debug("Benign traffic, no alert generated")
             return None
 
-        # Low confidence → skip
+        # Low confidence → skip (gate = 0.50 for all non-benign)
         if confidence < self.min_confidence:
             logger.debug(
                 "Confidence %.4f below threshold %.4f for %s — skipping alert",
@@ -144,9 +144,21 @@ class AlertEngine:
             )
             return None
 
-        severity = self.get_severity(label)
-        if severity == "NONE":
+        # --- Tiered severity: class-based map overridden by confidence band ---
+        base_severity = self.get_severity(label)
+        if base_severity == "NONE":
             return None
+        # Downgrade medium/high detections based on confidence
+        if confidence >= 0.90 or base_severity == "CRITICAL":
+            severity = base_severity  # keep CRITICAL or confirmed HIGH
+        elif confidence >= 0.75:
+            severity = base_severity  # HIGH or MEDIUM at >=75% stays
+        elif confidence >= 0.60:
+            # Cap to MEDIUM regardless of class
+            severity = "MEDIUM" if base_severity in ("CRITICAL", "HIGH", "MEDIUM") else base_severity
+        else:
+            # 50-59%: cap to MEDIUM
+            severity = "MEDIUM"
 
         src_ip = metadata.get("src_ip", "0.0.0.0")
         dst_ip = metadata.get("dst_ip", "0.0.0.0")

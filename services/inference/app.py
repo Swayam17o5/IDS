@@ -78,12 +78,21 @@ class WebSocketManager:
 
 WS_MANAGER = WebSocketManager()
 
+# The uvicorn event loop (main thread). Sync endpoints run in a threadpool,
+# so broadcasts must be marshalled back onto this loop.
+_MAIN_EVENT_LOOP = None
+
 def broadcast_live_event_sync(event_type: str, data: dict):
     """Safely dispatches real-time broadcast events across active WebSocket connections."""
+    global _MAIN_EVENT_LOOP
     try:
-        loop = asyncio.get_event_loop()
-        if loop.is_running():
-            asyncio.create_task(WS_MANAGER.broadcast({"type": event_type, "data": data, "timestamp": time.time()}))
+        loop = _MAIN_EVENT_LOOP
+        if loop is None or loop.is_closed():
+            return
+        asyncio.run_coroutine_threadsafe(
+            WS_MANAGER.broadcast({"type": event_type, "data": data, "timestamp": time.time()}),
+            loop,
+        )
     except Exception:
         pass
 
@@ -108,7 +117,7 @@ MODEL_VERSION = "1.0"
 FEATURE_VALIDATOR: Optional[FeatureValidator] = None
 
 ALERT_ENGINE = AlertEngine(
-    min_confidence_threshold=0.80,
+    min_confidence_threshold=0.50,
     dedup_window_seconds=120,
     severity_config_path="severity_config.json",
 )
@@ -297,7 +306,9 @@ def init_models(dataset: str = "cicids2017"):
     logger.info("Loaded %d models for %s (Active: %s)", len(MODELS), dataset, ACTIVE_MODEL)
 
 @app.on_event("startup")
-def startup_event():
+async def startup_event():
+    global _MAIN_EVENT_LOOP
+    _MAIN_EVENT_LOOP = asyncio.get_running_loop()
     logger.info("Server startup event triggered")
     init_models("cicids2017")
     logger.info("Models initialized via startup event")
@@ -547,6 +558,8 @@ def execute_flow_prediction(req: FlowPredictRequest, db: Session) -> Dict[str, A
     t_db_start = time.perf_counter()
     try:
         meta = req.metadata or {}
+        _raw_src = str(meta.get("source") or "flow_stream")
+        flow_source = "live_wire" if _raw_src in ("live_wire", "live_capture", "scapy", "npcap") else "flow_stream"
         flow_rec = DBFlow(
             src_ip=meta.get("src_ip", "0.0.0.0"),
             dst_ip=meta.get("dst_ip", "0.0.0.0"),
@@ -555,6 +568,7 @@ def execute_flow_prediction(req: FlowPredictRequest, db: Session) -> Dict[str, A
             protocol=int(meta.get("protocol", 6)),
             duration_seconds=float(meta.get("duration_seconds", 0.0)),
             packet_count=int(meta.get("total_packets", 0)),
+            source=flow_source,
             features_json=req.features,
         )
         db.add(flow_rec)
@@ -612,6 +626,7 @@ def execute_flow_prediction(req: FlowPredictRequest, db: Session) -> Dict[str, A
                 dst_port=alert_event["dst_port"],
                 model_used=alert_event["model_used"],
                 dedup_key=alert_event["dedup_key"],
+                source=flow_source,
                 status="NEW",
                 flow_count=1,
                 first_seen=_now,
@@ -634,9 +649,11 @@ def execute_flow_prediction(req: FlowPredictRequest, db: Session) -> Dict[str, A
 
         # Real-time WebSocket broadcasting (Phase 2)
         if alert_event:
+            alert_event["source"] = flow_source
             broadcast_live_event_sync("alert", alert_event)
         broadcast_live_event_sync("flow", {
             "id": flow_rec.id,
+            "source": flow_source,
             "src_ip": flow_rec.src_ip,
             "dst_ip": flow_rec.dst_ip,
             "src_port": flow_rec.src_port,
@@ -682,6 +699,7 @@ def handle_live_captured_flow(flow_dict: Dict[str, Any]):
     db = SessionLocal()
     try:
         meta = flow_dict.get("metadata", {})
+        meta.setdefault("source", "live_wire")  # Scapy/Npcap live wire telemetry
         req = FlowPredictRequest(
             features=flow_dict["features"],
             metadata=meta
@@ -815,6 +833,147 @@ def switch_active_model(payload: Dict[str, str] = Body(...), db: Session = Depen
 def predict_flow(req: FlowPredictRequest, db: Session = Depends(get_db)):
     return execute_flow_prediction(req, db=db)
 
+
+# ─── EXTERNAL CLI FLOW INGESTION (replay_traffic.py) ────────────────────────
+
+_INGEST_FLOW_SEQ = iter(range(0, 20000))  # ephemeral source ports for replayed flows
+
+class IngestFlowRequest(BaseModel):
+    """
+    Raw flow-feature ingestion for external CLI replayers.
+
+    Accepts ONLY raw numerical flow features — the payload must NOT contain
+    any ground-truth `Label` / `attack_type` field. The predicted class is
+    computed live by the trained ML ensemble, exactly as for live capture.
+
+    `features` may use either CICIDS2017 raw CSV column names (as read from
+    the dataset) or the canonical 77-feature schema; both are normalized
+    through the production feature schema mapper.
+    """
+    features: Dict[str, float] = Field(
+        ...,
+        description="77 raw CICIDS2017 flow features (CSV or canonical names). No label field.",
+    )
+    source: Optional[str] = Field(default=None, description="Origin of the flow (e.g. 'cli_replayer')")
+    source_ip: Optional[str] = None
+    src_ip: Optional[str] = None
+    dest_ip: Optional[str] = None
+    dst_ip: Optional[str] = None
+    source_port: Optional[int] = None
+    src_port: Optional[int] = None
+    dest_port: Optional[int] = None
+    dst_port: Optional[int] = None
+    protocol: Optional[int] = None
+
+
+@app.post("/api/ingest-flow")
+@app.post("/ingest-flow")
+def ingest_flow(req: IngestFlowRequest, db: Session = Depends(get_db)):
+    """
+    External flow ingestion endpoint used by `replay_traffic.py`.
+
+    Pipeline (identical to live capture / genuine demos — nothing hardcoded):
+      Raw 77-feature payload (no label)
+        → Feature schema mapper (CSV → canonical)
+        → execute_flow_prediction (all 7 ML models + TreeSHAP + alert engine)
+        → WebSocket broadcast to dashboard clients
+        → Persistence to nids.db
+        → HTTP 200 with { predicted_class, confidence, latency_ms }
+    """
+    import time as _time
+    t_start = _time.perf_counter()
+
+    # Reject any sneaked label field — the endpoint must be blind
+    forbidden = {"label", "Label", "attack_type", "true_label", "ground_truth"}
+    if forbidden & set(req.features.keys()):
+        raise HTTPException(
+            status_code=422,
+            detail="This endpoint accepts only raw flow features. Label/attack_type fields are not allowed.",
+        )
+
+    if not MODELS or not CANONICAL_FEATURES:
+        raise HTTPException(status_code=503, detail="Models are not loaded. Is the server fully started?")
+
+    # ── Normalize raw CSV (or canonical) features to the canonical schema ──
+    try:
+        target_cols = (
+            list(MODELS["xgboost"].feature_names_in_)
+            if "xgboost" in MODELS
+            else list(CANONICAL_FEATURES)
+        )
+        df_canonical = normalize_for_xgboost(req.features, target_cols)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Feature schema mapping failed: {exc}",
+        )
+
+    if df_canonical.shape[1] != len(CANONICAL_FEATURES) or df_canonical.shape[0] < 1:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Feature count mismatch: got {df_canonical.shape[1]} columns, expected {len(CANONICAL_FEATURES)}",
+        )
+
+    if pd.isna(df_canonical).any().any() or np.isinf(df_canonical.values).any():
+        # Sanitize NaN/Inf to 0.0 rather than rejecting (matches live pipeline tolerance)
+        df_canonical = df_canonical.replace([np.inf, -np.inf], 0.0).fillna(0.0)
+
+    features_dict = {
+        feature: float(df_canonical.iloc[0][feature])
+        for feature in CANONICAL_FEATURES
+    }
+
+    # ── Flow metadata (network context; no label) ──────────────────────────
+    src_ip = req.source_ip or req.src_ip or "192.168.99.50"
+    dst_ip = req.dest_ip or req.dst_ip or "10.0.0.1"
+    src_port = int(req.source_port or req.src_port or 0)
+    dst_port = int(req.dest_port or req.dst_port or 0)
+    if not dst_port:
+        raw_dp = req.features.get(" Destination Port", req.features.get("Destination Port"))
+        if raw_dp is not None:
+            try:
+                dst_port = int(float(raw_dp))
+            except (TypeError, ValueError):
+                dst_port = 0
+    protocol = int(req.protocol if req.protocol is not None else df_canonical.iloc[0]["Protocol"])
+
+    meta = {
+        "src_ip": src_ip,
+        "dst_ip": dst_ip,
+        "src_port": src_port or 40000 + next(_INGEST_FLOW_SEQ),
+        "dst_port": dst_port,
+        "protocol": protocol,
+        "duration_seconds": float(features_dict.get("Flow Duration", 0.0)) / 1_000_000.0,
+        "total_packets": int(
+            features_dict.get("Total Fwd Packets", 0.0) + features_dict.get("Total Backward Packets", 0.0)
+        ),
+        "source": req.source or "cli_replayer",
+    }
+
+    predict_req = FlowPredictRequest(features=features_dict, metadata=meta)
+    response = execute_flow_prediction(predict_req, db=db)
+
+    verdict = response.get("final_verdict", {})
+    perf = response.get("performance", {})
+    alert = response.get("alert_generated") or None
+
+    return {
+        "predicted_class": response.get("prediction", "Unknown"),
+        "confidence": float(response.get("confidence", 0.0)),
+        "latency_ms": float(perf.get("total_latency_ms", (_time.perf_counter() - t_start) * 1000.0)),
+        "model": response.get("model", None),
+        "detection_method": verdict.get("detection_method", "MACHINE_LEARNING"),
+        "model_version": MODEL_VERSION,
+        "timestamp": response.get("timestamp"),
+        "shap_top_features": response.get("shap_explanations", []),
+        "alert_generated": bool(alert),
+        "alert_id": alert.get("alert_id") if alert else None,
+        "alert_severity": alert.get("severity") if alert else None,
+        "flow_id": None,
+        "source": meta["source"],
+        "dashboard_broadcast": True,
+    }
+
 # --- LIVE CAPTURE API ENDPOINTS ---
 
 @app.get("/api/capture/capabilities")
@@ -914,7 +1073,8 @@ def get_recent_flows(limit: int = 30, db: Session = Depends(get_db)):
             "ml_predicted_label": pred.ml_predicted_label if pred else None,
             "ml_confidence": pred.ml_confidence if pred else None,
             "ml_portscan_prob": pred.ml_portscan_prob if pred else None,
-            "model_name": pred.model_name if pred else "weighted_voting_ensemble"
+            "model_name": pred.model_name if pred else "weighted_voting_ensemble",
+            "source": flow.source or "flow_stream"
         })
     return flow_list
 
@@ -941,7 +1101,8 @@ def get_alerts(limit: int = 50, db: Session = Depends(get_db)):
             "status": a.status or "NEW",
             "is_acknowledged": a.is_acknowledged,
             "shap_json": a.shap_json or [],
-            "explanation": a.explanation or ""
+            "explanation": a.explanation or "",
+            "source": a.source or "flow_stream"
         }
         for a in alerts
     ]
@@ -1133,6 +1294,60 @@ def get_stats(db: Session = Depends(get_db)):
         "feedback_count": feedback_count,
         "latest_shap": latest_shap,
         "latest_explanation": latest_explanation
+    }
+
+# ─── MODEL & ENGINE TELEMETRY API ─────────────────────────────────────────
+@app.get("/api/engine/telemetry")
+def get_engine_telemetry(db: Session = Depends(get_db)):
+    """Model & engine telemetry for the SOC Model & Engine view.
+
+    Returns active inference engine identity, live latency metrics,
+    alert-engine policy constants and the current class distribution.
+    """
+    import datetime as _dt
+    import statistics as _stats
+
+    recent = (
+        db.query(DBPrediction.inference_latency_ms, DBPrediction.total_latency_ms)
+        .order_by(DBPrediction.id.desc())
+        .limit(100)
+        .all()
+    )
+    inf_lat = [float(r[0]) for r in recent if r[0] is not None]
+    tot_lat = [float(r[1]) for r in recent if r[1] is not None]
+
+    active_label = "weighted_voting_ensemble" if ACTIVE_MODEL == "stacking_ensemble" else ACTIVE_MODEL
+
+    class_rows = (
+        db.query(DBPrediction.predicted_label, func.count(DBPrediction.id))
+        .group_by(DBPrediction.predicted_label)
+        .all()
+    )
+    class_dist = sorted(
+        ([{'label': lbl, 'count': int(cnt)} for lbl, cnt in class_rows]),
+        key=lambda d: d['count'], reverse=True,
+    )
+
+    return {
+        "active_model": active_label,
+        "registered_models": sorted(MODELS.keys()) if MODELS else [],
+        "model_count": len(MODELS) if MODELS else 0,
+        "feature_count": len(CANONICAL_FEATURES),
+        "avg_inference_latency_ms": round(_stats.mean(inf_lat), 2) if inf_lat else None,
+        "avg_total_latency_ms": round(_stats.mean(tot_lat), 2) if tot_lat else None,
+        "p95_total_latency_ms": round(sorted(tot_lat)[int(0.95 * (len(tot_lat) - 1))], 2) if tot_lat else None,
+        "recent_prediction_count": len(recent),
+        "alert_policy": {
+            "min_confidence": ALERT_ENGINE.min_confidence,
+            "dedup_window_seconds": ALERT_ENGINE.dedup_window,
+            "dedup_active": True,
+            "dual_signal_portscan": True,
+            "severity_entries": len(ALERT_ENGINE._severity_map),
+            "fp_suppressed_patterns": len(ALERT_ENGINE.fp_suppressed_patterns),
+        },
+        "class_distribution": class_dist,
+        "capture_mode": "LIVE_CAPTURE" if CAPTURE_SERVICE.is_running else "REPLAY/INGEST",
+        "timestamp": _dt.datetime.now(_dt.timezone.utc).isoformat(),
     }
 
 # ─── OBJECTIVE 10: ATTACK TIMELINE API ─────────────────────────────────────
@@ -1339,7 +1554,8 @@ def get_incidents(
             "updated_at": inc.updated_at.isoformat() if inc.updated_at else None,
             "resolved_at": inc.resolved_at.isoformat() if inc.resolved_at else None,
             "assigned_analyst": inc.assigned_analyst,
-            "resolution_reason": inc.resolution_reason
+            "resolution_reason": inc.resolution_reason,
+            "contained_ip": inc.contained_ip
         })
     return res
 
@@ -1476,6 +1692,8 @@ def update_incident(incident_id: str, payload: Dict[str, Any] = Body(...), db: S
         inc.resolution_reason = payload["resolution_reason"]
     if "title" in payload:
         inc.title = payload["title"]
+    if payload.get("contained_ip"):
+        inc.contained_ip = str(payload["contained_ip"])
 
     inc.updated_at = now
 

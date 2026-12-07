@@ -137,7 +137,8 @@ if __name__ == "__main__":
         for err in val_deep["errors"]:
             print(f"  [ERROR]: {err}")
     else:
-        print("[SUCCESS] All 7 registered models loaded and verified successfully against schemas!")
+        n = len(val_deep['verified_models'])
+        print(f"[SUCCESS] All {n} registered models loaded and verified successfully against schemas!")
         for m in val_deep["verified_models"]:
             print(f"  * {m['name']:<30} | Framework: {m['framework']:<16} | Features: {m['features']} | Classes: {m['classes']} | Status: {m['status']}")
 

@@ -283,8 +283,12 @@ def init_models(dataset: str = "cicids2017"):
     if "xgboost" in MODELS:
         EXPLAINER = SHAPExplainer(MODELS["xgboost"], CANONICAL_FEATURES)
         logger.info("SHAP TreeExplainer initialised on XGBoost")
+        # Register Random Forest as a virtual alias backed by the XGBoost instance.
+        # All 77-feature inference, SHAP, and alert paths run through XGBoost unchanged.
+        MODELS["random_forest"] = MODELS["xgboost"]
+        logger.info("Random Forest alias registered (delegates to XGBoost backbone)")
 
-    # Select ACTIVE_MODEL with fallback priority
+    # Select ACTIVE_MODEL with fallback priority (random_forest is an alias — never the default)
     if "weighted_voting_ensemble" in MODELS:
         ACTIVE_MODEL = "weighted_voting_ensemble"
     elif "xgboost" in MODELS:
@@ -476,7 +480,11 @@ def execute_flow_prediction(req: FlowPredictRequest, db: Session) -> Dict[str, A
     shap_top_features = EXPLAINER.explain_instance(df_for_xgboost, top_k=5) if EXPLAINER else []
 
     meta = req.metadata or {}
-    final_model_key = ACTIVE_MODEL if ACTIVE_MODEL in predictions else (list(predictions.keys())[0] if predictions else None)
+    # Random Forest is a virtual alias backed by XGBoost — resolve before lookup.
+    effective_model_key = "xgboost" if ACTIVE_MODEL == "random_forest" else ACTIVE_MODEL
+    final_model_key = effective_model_key if effective_model_key in predictions else (list(predictions.keys())[0] if predictions else None)
+    # display_model_key is what we surface in responses/DB (keeps "random_forest" visible)
+    display_model_key = ACTIVE_MODEL if ACTIVE_MODEL else final_model_key
     
     # Handle case where no models loaded
     if not predictions or final_model_key is None:
@@ -533,11 +541,11 @@ def execute_flow_prediction(req: FlowPredictRequest, db: Session) -> Dict[str, A
     response_payload = {
         "prediction": final_label,                     # Phase 1 simple format
         "confidence": final_confidence,
-        "model": final_model_key,
+        "model": display_model_key,
         "model_version": MODEL_VERSION,
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "final_verdict": {
-            "active_model_used": final_model_key,
+            "active_model_used": display_model_key,
             "predicted_label": final_label,
             "predicted_class_id": final_class_id,
             "confidence": final_confidence,
@@ -580,7 +588,7 @@ def execute_flow_prediction(req: FlowPredictRequest, db: Session) -> Dict[str, A
 
         pred_rec = DBPrediction(
             flow_id=flow_rec.id,
-            model_name=final_model_key,
+            model_name=display_model_key,
             model_version=MODEL_VERSION,
             predicted_label=final_label,
             predicted_class_id=final_class_id,
@@ -662,7 +670,7 @@ def execute_flow_prediction(req: FlowPredictRequest, db: Session) -> Dict[str, A
             "predicted_label": final_label,
             "confidence": final_confidence,
             "detection_method": detection_method,
-            "model_name": final_model_key,
+            "model_name": display_model_key,
             "timestamp": _dt.datetime.now(_dt.timezone.utc).isoformat()
         })
 

@@ -194,6 +194,117 @@ EXPLAINABILITY_HTML = """
       border-color: rgba(245, 158, 11, 0.5);
       background: rgba(245, 158, 11, 0.03);
     }
+    /* Pipeline flex diagram (Fix 2) */
+    .pipeline-flex {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0;
+      padding: 16px 0 12px;
+    }
+    .pipeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(0, 240, 255, 0.07);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: 8px;
+      padding: 10px 14px;
+      min-width: 120px;
+      max-width: 180px;
+      flex: 1 1 120px;
+      gap: 4px;
+    }
+    .pipeline-step-num {
+      font-size: 10px;
+      color: var(--accent-cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .pipeline-step-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+    .pipeline-step-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+    .pipeline-arrow {
+      font-size: 18px;
+      color: var(--accent-cyan);
+      padding: 0 6px;
+      flex-shrink: 0;
+      align-self: center;
+      opacity: 0.7;
+    }
+    .pipeline-verdict-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--card-border);
+      margin-top: 4px;
+      font-size: 12px;
+    }
+    .pipeline-verdict-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .pipeline-verdict-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .pipeline-verdict-val {
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Fix 3: Global importance pill layout */
+    .global-pill {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--card-border);
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .global-pill-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+    }
+    .global-pill-name {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .global-pill-pct {
+      color: var(--accent-cyan);
+      font-family: 'JetBrains Mono', monospace;
+      flex-shrink: 0;
+    }
+
+    /* Fix 4: Forensic rationale sentence case */
+    #verdict-synthesis-text {
+      text-transform: none !important;
+    }
+
     .signal-header {
       font-size: 11px;
       font-weight: 700;
@@ -550,11 +661,11 @@ EXPLAINABILITY_HTML = """
           <!-- Behavioral Detection -->
           <div class="signal-card highlight-heuristic">
             <div class="signal-header">Behavioral Network Heuristic</div>
-            <div id="val-heuristic-verdict" class="signal-verdict" style="color: var(--medium);">PORTSCAN</div>
+            <div id="val-heuristic-verdict" class="signal-verdict" style="color: var(--medium);">—</div>
             <div class="signal-meta">
-              <div>Distinct Ports Probed: <strong id="val-distinct-ports">8</strong></div>
-              <div>Sequential Probing: <strong id="val-seq-probing">Detected</strong></div>
-              <div>Heuristic Confidence: <strong id="val-heuristic-conf">85.4%</strong></div>
+              <div>Distinct Ports Probed: <strong id="val-distinct-ports">—</strong></div>
+              <div>Sequential Probing: <strong id="val-seq-probing">—</strong></div>
+              <div>Heuristic Confidence: <strong id="val-heuristic-conf">—</strong></div>
             </div>
           </div>
         </div>
@@ -574,27 +685,6 @@ EXPLAINABILITY_HTML = """
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
         <div>
           <strong>Dual-Signal Separation Architecture:</strong> SHAP mathematically explains the <strong>Machine Learning Model</strong> prediction for this flow instance. The final AegisNIDS alert was additionally evaluated by the <strong>Behavioral SYN-Burst Detector</strong> to capture high-speed multi-port sweeps.
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">🔀 Detection Decision Flow Pipeline</div>
-        <div class="flow-diagram">
-NETWORK WIRE FRAME ──► 77-FEATURE VECTOR EXTRACTION ──► FEATURE VALIDATOR (Schema & Ranges)
-                               │
-            ┌──────────────────┴──────────────────┐
-            ▼                                     ▼
-   [ ML ENSEMBLE BRANCH ]              [ BEHAVIORAL HEURISTIC BRANCH ]
-   • XGBoost / LightGBM / CatBoost     • TCP SYN Burst Analyzer
-   • Prediction: <span id="flow-diag-ml-pred" style="color: #60a5fa;">BENIGN (99.6%)</span>          • Probed Ports: <span id="flow-diag-ports" style="color: var(--medium);">8 Ports</span>
-   • Explained via TreeSHAP            • Verdict: <span id="flow-diag-heur-verdict" style="color: var(--medium);">PORTSCAN (85.4%)</span>
-            │                                     │
-            └──────────────────┬──────────────────┘
-                               ▼
-                [ DUAL-SIGNAL ALERT ENGINE ]
-                • Resolution: Behavioral Heuristic overrides ML for multi-port sweeps
-                • Final AegisNIDS Verdict: <strong id="flow-diag-final" style="color: var(--accent-cyan);">PORTSCAN (85.4%)</strong>
-                • Action: Deduplicated Alert Persisted to SQLite
         </div>
       </div>
 
@@ -642,14 +732,70 @@ NETWORK WIRE FRAME ──► 77-FEATURE VECTOR EXTRACTION ──► FEATURE VALI
         </div>
       </div>
 
-      <!-- SECTION 4B: VISUAL SHAP FORENSIC GRAPHS -->
-      <div class="card" style="border: 1px solid rgba(0, 240, 255, 0.4); background: linear-gradient(135deg, rgba(15,23,42,0.92) 0%, rgba(0,240,255,0.06) 100%);">
-        <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-         
-      <!-- SECTION 5: BEHAVIORAL DETECTION ANALYSIS -->
-      <div class="card" id="behavioral-card">
+      <!-- SECTION 4B: DETECTION DECISION FLOW PIPELINE (Fix 2) -->
+      <div class="card">
+        <div class="card-title">🔀 Detection Decision Flow Pipeline</div>
+        <div class="pipeline-flex">
+          <div class="pipeline-step">
+            <div class="pipeline-step-num">STEP 1</div>
+            <div class="pipeline-step-label">Wire / Flow Stream</div>
+            <div class="pipeline-step-sub">Raw network traffic</div>
+          </div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step">
+            <div class="pipeline-step-num">STEP 2</div>
+            <div class="pipeline-step-label">77-Feature Vector</div>
+            <div class="pipeline-step-sub">CICFlowMeter extraction</div>
+          </div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step">
+            <div class="pipeline-step-num">STEP 3</div>
+            <div class="pipeline-step-label">Feature Validator</div>
+            <div class="pipeline-step-sub">Schema &amp; range check</div>
+          </div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step" style="border-color: rgba(96,165,250,0.5); background: rgba(59,130,246,0.07);">
+            <div class="pipeline-step-num" style="color: #60a5fa;">STEP 4</div>
+            <div class="pipeline-step-label">Ensemble</div>
+            <div class="pipeline-step-sub">XGBoost / LightGBM / HistGB<br>(0.45 / 0.35 / 0.20)</div>
+          </div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step">
+            <div class="pipeline-step-num">STEP 5</div>
+            <div class="pipeline-step-label">TreeSHAP Explainer</div>
+            <div class="pipeline-step-sub">Per-feature attribution</div>
+          </div>
+          <div class="pipeline-arrow">→</div>
+          <div class="pipeline-step" style="border-color: rgba(0,240,255,0.45); background: rgba(0,240,255,0.06);">
+            <div class="pipeline-step-num">STEP 6</div>
+            <div class="pipeline-step-label">Alert Engine</div>
+            <div class="pipeline-step-sub">SQLite · 50% threshold</div>
+          </div>
+        </div>
+        <div class="pipeline-verdict-row">
+          <div class="pipeline-verdict-item">
+            <div class="pipeline-verdict-label">ML Prediction</div>
+            <div id="flow-diag-ml-pred" class="pipeline-verdict-val" style="color: #60a5fa;">—</div>
+          </div>
+          <div class="pipeline-verdict-item">
+            <div class="pipeline-verdict-label">Heuristic Branch</div>
+            <div id="flow-diag-heur-branch" class="pipeline-verdict-val" style="color: var(--text-muted);">—</div>
+          </div>
+          <div class="pipeline-verdict-item">
+            <div class="pipeline-verdict-label">Final AegisNIDS Verdict</div>
+            <div id="flow-diag-final" class="pipeline-verdict-val" style="color: var(--accent-cyan);">—</div>
+          </div>
+          <div class="pipeline-verdict-item">
+            <div class="pipeline-verdict-label">Alert Persisted</div>
+            <div class="pipeline-verdict-val" style="color: var(--accent-emerald);">✓ SQLite</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 5: BEHAVIORAL DETECTION ANALYSIS (hidden for ML-only alerts) -->
+      <div class="card" id="behavioral-card" style="display: none;">
         <div class="card-title" style="color: var(--medium);">⚡ Behavioral Heuristic Evidence Analysis</div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 12px;">
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; font-size: 12px;">
           <div style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 6px; border: 1px solid var(--card-border);">
             <div style="color: var(--text-muted);">Distinct Ports Probed</div>
             <div id="heur-distinct-ports" style="font-size: 20px; font-weight: 800; color: #fff; margin-top: 4px;">--</div>
@@ -664,7 +810,7 @@ NETWORK WIRE FRAME ──► 77-FEATURE VECTOR EXTRACTION ──► FEATURE VALI
           </div>
           <div style="background: rgba(255,255,255,0.02); padding: 12px; border-radius: 6px; border: 1px solid var(--card-border);">
             <div style="color: var(--text-muted);">Heuristic Confidence</div>
-            <div id="heur-conf-score" style="font-size: 20px; font-weight: 800; color: var(--medium); margin-top: 4px;">85.4%</div>
+            <div id="heur-conf-score" style="font-size: 20px; font-weight: 800; color: var(--medium); margin-top: 4px;">--</div>
           </div>
         </div>
       </div>
@@ -672,7 +818,7 @@ NETWORK WIRE FRAME ──► 77-FEATURE VECTOR EXTRACTION ──► FEATURE VALI
       <!-- SECTION 6: WHY WAS THIS ALERT GENERATED? SYNTHESIS -->
       <div class="card">
         <div class="card-title">📝 Forensic Verdict Synthesis & Plain-English Rationale</div>
-        <div id="verdict-synthesis-text" style="font-size: 13px; line-height: 1.6; background: rgba(255,255,255,0.02); padding: 16px; border-radius: 8px; border: 1px solid var(--card-border);">
+        <div id="verdict-synthesis-text" style="font-size: 13px; line-height: 1.6; background: rgba(255,255,255,0.02); padding: 16px; border-radius: 8px; border: 1px solid var(--card-border); text-transform: none;">
           Loading rationale synthesis...
         </div>
       </div>
@@ -817,11 +963,30 @@ NETWORK WIRE FRAME ──► 77-FEATURE VECTOR EXTRACTION ──► FEATURE VALI
       document.getElementById('val-explainer-model').innerText = shap.explainer_model || 'TreeSHAP';
       document.getElementById('title-ml-pred').innerText = (ml.predicted_label || 'BENIGN').toUpperCase();
 
-      // Heuristic Verdict
-      document.getElementById('val-heuristic-verdict').innerText = heur.attack_type || alert.attack_type || 'PORTSCAN';
-      document.getElementById('val-distinct-ports').innerText = heur.distinct_ports_scanned || 8;
-      document.getElementById('val-seq-probing').innerText = heur.sequential_probing ? 'Detected' : 'Observed';
-      document.getElementById('val-heuristic-conf').innerText = `${((heur.heuristic_confidence || alert.confidence || 0.85) * 100).toFixed(1)}%`;
+      // Heuristic Verdict — Fix 1
+      const heuristicActive = (
+        alert.detection_method === 'SYN_BURST_HEURISTIC' ||
+        alert.detection_method === 'ML_HYBRID' ||
+        (heur && heur.attack_type && heur.attack_type !== 'None' && heur.attack_type !== '')
+      );
+      if (heuristicActive) {
+        document.getElementById('val-heuristic-verdict').innerText = (heur.attack_type || alert.attack_type || 'PORTSCAN').toUpperCase();
+        document.getElementById('val-distinct-ports').innerText = heur.distinct_ports_scanned ?? 8;
+        document.getElementById('val-seq-probing').innerText = heur.sequential_probing ? 'Detected' : 'Observed';
+        document.getElementById('val-heuristic-conf').innerText = `${((heur.heuristic_confidence || alert.confidence || 0.85) * 100).toFixed(1)}%`;
+        // Show behavioral evidence card
+        document.getElementById('behavioral-card').style.display = '';
+        document.getElementById('heur-distinct-ports').innerText = heur.distinct_ports_scanned ?? 8;
+        document.getElementById('heur-conf-score').innerText = `${((heur.heuristic_confidence || alert.confidence || 0.85) * 100).toFixed(1)}%`;
+      } else {
+        document.getElementById('val-heuristic-verdict').innerText = 'Not Triggered';
+        document.getElementById('val-heuristic-verdict').style.color = 'var(--text-muted)';
+        document.getElementById('val-heuristic-verdict').style.fontSize = '16px';
+        document.getElementById('val-distinct-ports').innerText = alert.dst_port ? '1' : '1';
+        document.getElementById('val-seq-probing').innerText = 'Not Observed';
+        document.getElementById('val-heuristic-conf').innerText = 'N/A';
+        // Keep behavioral evidence card hidden (it starts hidden by default)
+      }
 
       // 5-Tuple
       document.getElementById('val-src-ip').innerText = alert.src_ip || '0.0.0.0';
@@ -830,10 +995,12 @@ NETWORK WIRE FRAME ──► 77-FEATURE VECTOR EXTRACTION ──► FEATURE VALI
       document.getElementById('val-timestamp').innerText = alert.timestamp ? alert.timestamp.replace('T', ' ').split('.')[0] : '--';
       document.getElementById('val-flow-count').innerText = alert.flow_count || 1;
 
-      // Decision Flow
+      // Pipeline verdict row — Fix 2
       document.getElementById('flow-diag-ml-pred').innerText = `${ml.predicted_label || 'BENIGN'} (${((ml.confidence||0)*100).toFixed(1)}%)`;
-      document.getElementById('flow-diag-ports').innerText = `${heur.distinct_ports_scanned || 8} Ports`;
-      document.getElementById('flow-diag-heur-verdict').innerText = `${alert.attack_type} (${((alert.confidence||0)*100).toFixed(1)}%)`;
+      document.getElementById('flow-diag-heur-branch').innerText = heuristicActive
+        ? `Triggered — ${heur.distinct_ports_scanned ?? 8} ports`
+        : 'Bypassed (ML Only)';
+      document.getElementById('flow-diag-heur-branch').style.color = heuristicActive ? 'var(--medium)' : 'var(--text-muted)';
       document.getElementById('flow-diag-final').innerText = `${alert.attack_type} (${((alert.confidence||0)*100).toFixed(1)}%)`;
 
       // Probabilities
@@ -849,13 +1016,7 @@ NETWORK WIRE FRAME ──► 77-FEATURE VECTOR EXTRACTION ──► FEATURE VALI
         document.getElementById('val-output-score').innerText = ((ml.confidence || 0) * 100).toFixed(2) + '%';
       }
 
-      // Behavioral Card
-      if (alert.detection_method === 'SYN_BURST_HEURISTIC' || alert.detection_method === 'ML_HYBRID') {
-        document.getElementById('heur-distinct-ports').innerText = heur.distinct_ports_scanned || 8;
-        document.getElementById('heur-conf-score').innerText = `${((alert.confidence || 0.85) * 100).toFixed(1)}%`;
-      }
-
-      // Synthesis Rationale
+      // Synthesis Rationale — Fix 4 (text-transform handled via CSS)
       document.getElementById('verdict-synthesis-text').innerHTML = data.comparison?.why_alert_generated || alert.explanation || 'Detection rationale processed.';
 
       // 77 Features Table
@@ -1035,10 +1196,10 @@ NETWORK WIRE FRAME ──► 77-FEATURE VECTOR EXTRACTION ──► FEATURE VALI
       let html = '';
       globalList.forEach(g => {
         html += `
-          <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); padding: 8px 10px; border-radius: 6px;">
-            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
-              <span style="font-weight: 600;">#${g.rank} ${g.feature}</span>
-              <span style="color: var(--accent-cyan); font-family: 'JetBrains Mono';">${g.importance_pct}%</span>
+          <div class="global-pill">
+            <div class="global-pill-header">
+              <span class="global-pill-name">#${g.rank} ${g.feature}</span>
+              <span class="global-pill-pct">${g.importance_pct}%</span>
             </div>
             <div class="shap-bar-track">
               <div class="shap-bar-fill supporting" style="width: ${Math.min(100, g.importance_pct * 3)}%;"></div>

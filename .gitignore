@@ -76,6 +76,12 @@ trace_*.py
 *.md
 !README.md
 !docs/**/*.md
+!HOW_TO_RUN.md
+!how_to_run_easy.md
+!DEMO_READINESS_REPORT.md
+
+# Offline wheelhouse (too large for Git — ship via USB/ZIP)
+wheelhouse/
 *.txt
 !requirements.txt
 

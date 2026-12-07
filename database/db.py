@@ -26,14 +26,7 @@ from services.registry.registry import ModelRegistry
 logger = logging.getLogger("aegis.database")
 
 # ─── Connection URL ─────────────────────────────────────────────────────────
-# Default SQLite DB is placed next to the project root (two levels up from
-# this file: database/ -> project root). Using an absolute path means the
-# server works correctly regardless of the process working directory.
-_DB_DEFAULT_PATH = os.path.join(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "..")),
-    "nids.db"
-)
-DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{_DB_DEFAULT_PATH}")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./nids.db")
 
 _IS_SQLITE = DATABASE_URL.startswith("sqlite")
 _IS_POSTGRES = DATABASE_URL.startswith("postgresql") or DATABASE_URL.startswith("postgres")

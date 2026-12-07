@@ -175,10 +175,7 @@ def generate_alert_explanation(
 
 def init_models(dataset: str = "cicids2017"):
     global MODELS, CANONICAL_FEATURES, LABEL_MAPPING, EXPLAINER, ACTIVE_MODEL, FEATURE_VALIDATOR
-    # Anchor ALL file paths to the project root (two levels up from this file),
-    # so the server works correctly regardless of the process working directory.
-    _PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-    base_dir = os.path.join(_PROJECT_ROOT, "models", dataset)
+    base_dir = os.path.join("models", dataset)
 
     logger.info("Initialising models for dataset: %s", dataset)
 
@@ -192,7 +189,7 @@ def init_models(dataset: str = "cicids2017"):
     logger.info("Loaded %d canonical features from %s", len(CANONICAL_FEATURES), feature_list_path)
 
     # Initialise centralized 77-feature validator
-    schema_path = os.path.join(_PROJECT_ROOT, "feature_schema.json")
+    schema_path = os.path.abspath("feature_schema.json")
     try:
         FEATURE_VALIDATOR = FeatureValidator(schema_path=schema_path)
         logger.info("FeatureValidator initialised with %d features", FEATURE_VALIDATOR.expected_count)
@@ -2597,7 +2594,7 @@ def get_pcap_replay_history(limit: int = 10, db: Session = Depends(get_db)):
 @app.post("/api/replay/generate_synthetic")
 def generate_synthetic_pcap_demo():
     """Generates a multi-stage attack scenario PCAP in scratch directory for instant offline testing."""
-    scratch_dir = os.path.join(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")), "scratch")
+    scratch_dir = os.path.abspath("scratch")
     os.makedirs(scratch_dir, exist_ok=True)
     pcap_path = os.path.join(scratch_dir, "demo_attack_scenario.pcap")
 

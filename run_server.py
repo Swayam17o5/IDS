@@ -6,14 +6,8 @@ import sys
 import os
 import logging
 
-# ── Anchor working directory to project root ──────────────────────────────
-# Guarantees all relative paths (models/, nids.db, feature_schema.json, etc.)
-# resolve correctly regardless of where the user launched this script from.
-_PROJECT_ROOT = os.path.abspath(os.path.dirname(__file__))
-os.chdir(_PROJECT_ROOT)
-
 # Add project root to path
-sys.path.insert(0, _PROJECT_ROOT)
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
 # Set up logging to see startup errors
 logging.basicConfig(level=logging.DEBUG, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -32,7 +26,7 @@ if __name__ == "__main__":
         
         import uvicorn
         print("[run_server.py] Starting uvicorn...")
-        uvicorn.run(app, host="127.0.0.1", port=8000, log_level="info")
+        uvicorn.run(app, host="127.0.0.1", port=8000, log_level="debug")
     except Exception as e:
         print(f"[run_server.py] ERROR: {e}")
         import traceback
